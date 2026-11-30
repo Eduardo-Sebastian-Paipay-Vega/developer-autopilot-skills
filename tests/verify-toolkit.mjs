@@ -687,6 +687,32 @@ try {
     blockedDirtyCode === true);
   check('Integración screen-builder-cli.mjs: verify --strict aprueba código limpio y mark actualiza a UI_READY',
     bldOk.errors.length === 0 && markedSpec.screens[0].status === 'UI_READY');
+
+  // 7.16 Prueba real de repo-playbook/scripts/playbook-cli.mjs (scan -> init -> verify --strict)
+  const pbDir = path.join(tmpRoot, 'playbook-test-app');
+  fs.mkdirSync(path.join(pbDir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(pbDir, 'package.json'), JSON.stringify({
+    name: 'legacy-erp',
+    scripts: { dev: 'next dev', build: 'next build', test: 'vitest' },
+    dependencies: { next: '^15.0.0', primereact: '^10.9.9', express: '^4.19.0' },
+  }, null, 2), 'utf8');
+
+  const pbScript = path.join(SKILLS_DIR, 'repo-playbook', 'scripts', 'playbook-cli.mjs');
+  const pbScan = JSON.parse(execFileSync(process.execPath, [pbScript, 'scan', '--dir', pbDir, '--json'], { encoding: 'utf8' }));
+  execFileSync(process.execPath, [pbScript, 'init', '--dir', pbDir], { stdio: 'pipe' });
+  const pbVerify = JSON.parse(execFileSync(process.execPath, [pbScript, 'verify', '--dir', pbDir, '--strict', '--json'], { encoding: 'utf8' }));
+  const pbMd = fs.readFileSync(path.join(pbDir, 'PROJECT_PLAYBOOK.md'), 'utf8');
+
+  check('Integración playbook-cli.mjs: scan detecta stack y scripts reales y genera PROJECT_PLAYBOOK.md + AGENTS.md + baseline.json + ADR-001',
+    pbScan.detectedStack.some((s) => s.startsWith('Next.js'))
+    && pbScan.scripts.build === 'next build'
+    && fs.existsSync(path.join(pbDir, 'PROJECT_PLAYBOOK.md'))
+    && fs.existsSync(path.join(pbDir, 'AGENTS.md'))
+    && fs.existsSync(path.join(pbDir, 'docs', 'engineering', 'baseline.json'))
+    && fs.existsSync(path.join(pbDir, 'docs', 'engineering', 'adr', 'ADR-001.md'))
+    && pbMd.includes('CONFIRMADO'));
+  check('Integración playbook-cli.mjs: verify --strict aprueba documentación limpia sin secretos',
+    pbVerify.errors.length === 0);
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

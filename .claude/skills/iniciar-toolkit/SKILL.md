@@ -111,6 +111,7 @@ Una vez inicializado el proyecto con esta skill, las demás herramientas convive
 | **Auditar/eliminar mocks y verificar integración real con backend** | `/mock-free-audit` |
 | **Documentar tablas en PostgreSQL y el ORM** | `/diccionario-datos` |
 | **Al cerrar una sesión con cambios importantes** | `/actualizar-contexto` |
+| **Reconocer un repo ajeno y crear `PROJECT_PLAYBOOK.md` + `AGENTS.md`** | `/repo-playbook` |
 | **Generar especificación técnica de un módulo** | `/crear-guia-tecnica` |
 | **Generar manual para el cliente y exportar Word** | `/crear-manual-usuario` |
 | **Armar el informe semanal de trabajo para gerencia**| `/reporte-semanal-resumen` |

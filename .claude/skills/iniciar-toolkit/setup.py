@@ -450,6 +450,7 @@ def main():
         print("  ✓ /cl-flare                 ─ Orquestador multi-agente Cloudflare (#crear, #subida, #actualización)")
         print("  ✓ /cloudflare               ─ Skills oficiales de Cloudflare (external/cloudflare-skills)")
     print("  ✓ /crear-plan-maestro       ─ Plan Maestro de Arquitectura y Dominio (Información Primaria)")
+    print("  ✓ /repo-playbook            ─ Playbook de repo ajeno (PROJECT_PLAYBOOK.md + AGENTS.md + baseline para Vibe Coding seguro)")
     print("  ✓ /routes-architect         ─ Fuente única de rutas FE/API/WS, errores, logs y auditoría OpenAPI")
     print("  ✓ /busqueda                 ─ Estándar técnico SEO & AI Search/GEO (metadatos, sitemap, JSON-LD, 0–100)")
     print("  ✓ /landing-page-optimization-engineering ─ Optimización integral de landing (F0–F10, budgets, CRO, CWV, LHCI)")

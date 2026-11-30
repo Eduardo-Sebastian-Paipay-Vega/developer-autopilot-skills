@@ -1,6 +1,6 @@
 # 📖 Manual de Uso del Usuario — Developer Autopilot Skills
 
-Este manual está diseñado para que cualquier desarrollador aproveche al máximo las **38 skills** del kit en su día a día, organizado por **pestañas desplegables por funcionalidad**.
+Este manual está diseñado para que cualquier desarrollador aproveche al máximo las **39 skills** del kit en su día a día, organizado por **pestañas desplegables por funcionalidad**.
 
 ---
 
@@ -185,7 +185,12 @@ Este kit garantiza que nadie degrade el diseño de tus páginas públicas y que 
 </details>
 
 <details>
-<summary><b>📝 Módulo 5: Documentación Viva, Arquitectura y Gobierno de Cambios (5 skills)</b></summary>
+<summary><b>📝 Módulo 5: Documentación Viva, Arquitectura y Gobierno de Cambios (6 skills)</b></summary>
+
+### `/repo-playbook` *(Documentación Primordial para Repos Ajenos y Vibe Coding Seguro)*
+* **Para qué sirve:** Reconoce repositorios ajenos o heredados en modo solo lectura (`F0–F7`) y construye la documentación complementaria de 3 niveles: `PROJECT_PLAYBOOK.md` (20 bloques con etiquetas `CONFIRMADO`/`INFERIDO`/`PENDIENTE`), `AGENTS.md` (reglas operativas, zonas protegidas y contrato de modificación) y `docs/engineering/` (`baseline.json` + ADRs) vía `autopilot playbook escanear|iniciar|verificar`.
+* **Ejemplo de prompt:**
+  > *"/repo-playbook ejecuta reconocimiento F0–F7 en solo lectura sobre este repositorio, genera PROJECT_PLAYBOOK.md, AGENTS.md y docs/engineering/baseline.json distinguiendo hechos CONFIRMADOS de PENDIENTES sin modificar código."*
 
 ### `/change-governance` *(Regla obligatoria en cambios grandes C2–C4)*
 * **Para qué sirve:** Gestiona la trazabilidad completa de cada cambio importante (`CHG-XXXX`) en 15 dimensiones (funcional, UX/UI, arquitectura, BD, API, seguridad), genera el prefijo exacto de rama y commit (`feat(CHG-XXXX): ...`), sincroniza `docs/CHANGELOG_INTERNO.md` y calcula métricas reales con `scripts/change-registry.mjs`.

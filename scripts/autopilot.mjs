@@ -160,6 +160,7 @@ function printHelp() {
   console.log('  autopilot pantallas         (screens)     Gestor Frontend SDD: iniciar|sincronizar|generar|auditar (SCR-XXX por módulo)');
   console.log('  autopilot disenar           (sdd-ui)      Diseñador UI por pantalla: generar|verificar (00_relacional + 01_frontend UI-STD-001)');
   console.log('  autopilot construir         (build-ui)    Constructor Frontend-First: estado|verificar|marcar (cero hex, librería UI, UI_READY)');
+  console.log('  autopilot playbook          (reconocer)   Playbook de repo ajeno: escanear|iniciar|verificar (PROJECT_PLAYBOOK + AGENTS + baseline)');
   console.log('  autopilot externas          (external)    Comprueba/actualiza skills externas read-only (Cloudflare) [--check]');
   console.log('  autopilot nueva-skill       (new-skill)   Crea nueva skill validada en la fuente única');
   console.log('  autopilot verificar         (verify)      Ejecuta la suite completa de verificación');
@@ -225,6 +226,10 @@ function main() {
     const hasDir = rest.includes('--dir');
     const bldArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
     runNode('.claude/skills/screen-builder-sdd/scripts/screen-builder-cli.mjs', bldArgs, CALLER_CWD);
+  } else if (cmd === 'playbook' || cmd === 'onboarding' || cmd === 'reconocer') {
+    const hasDir = rest.includes('--dir');
+    const pbArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
+    runNode('.claude/skills/repo-playbook/scripts/playbook-cli.mjs', pbArgs, CALLER_CWD);
   } else if (cmd === 'external' || cmd === 'externas') {
     runNode('scripts/sync-external.mjs', rest);
   } else if (cmd === 'new-skill' || cmd === 'nueva-skill') {

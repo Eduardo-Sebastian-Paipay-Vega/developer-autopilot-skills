@@ -20,7 +20,7 @@
 
 > De las **40 skills propias** (+ **24 externas oficiales de Cloudflare** y **2 librerías SDD read-only**: `spec-kit` + `openspec`), el núcleo operativo son **18 skills Core** organizadas en **6 dominios**.  
 > **`/pt`** actúa como puerta de entrada táctica para todo el ciclo de vida del software: decide si usar **`spec-kit`** (proyecto nuevo) u **`OpenSpec`** (repo existente), arma prompts de 12 parámetros sin alucinaciones y coordina tus skills Core hasta producción.  
-> Ver grafo de artefactos y auditoría completa en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
+> Ver **gráficas separadas por capa** ([Entrada/SDD](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#11--capa-de-entrada-táctica-onboarding-y-sdd) · [Backend & BD](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#12--capa-de-backend-apis-y-base-de-datos) · [Frontend SDD](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#13--capa-de-frontend-sdd-identidad-visual-y-uiux) · [Landing & SEO](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#14--capa-de-sitio-público-landing-seo-y-rendimiento) · [Docs & Gobernanza](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#15--capa-de-documentación-viva-y-gobierno-de-cambios-docs) · [Cloud & DevOps](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#16--capa-de-infraestructura-cloud-devops-y-git)) y auditoría completa en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
 
 ```mermaid
 flowchart TD

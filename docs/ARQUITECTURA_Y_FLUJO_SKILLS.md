@@ -69,7 +69,104 @@ flowchart TD
 
 ---
 
-## 1. 🧭 Flujo Natural por Necesidad (¿Qué uso según lo que necesito?)
+## 1. 🧩 Gráficas Separadas por Capa (Vistas Especializadas)
+
+Para no depender de un solo diagrama grande, aquí tienes el flujo natural separado por cada capa técnica del software:
+
+### 1.1 ⚡ Capa de Entrada Táctica, Onboarding y SDD
+
+```mermaid
+flowchart LR
+    USER(["💬 /pt + intención"]) --> CTX["autopilot pt contexto<br/>(lee repo + 64 skills reales)"]
+    CTX --> MODE{"¿Tipo de repo?"}
+
+    MODE -->|"🌱 Nuevo (Greenfield)"| IT1["/iniciar-toolkit"] --> PM["/crear-plan-maestro"] --> SK["📘 external/spec-kit<br/>spec → plan → tasks"]
+    MODE -->|"🏗️ Ajeno / Existente (Brownfield)"| RP["/repo-playbook<br/>PROJECT_PLAYBOOK + AGENTS"] --> IT2["/iniciar-toolkit"] --> OS["📙 external/openspec<br/>proposal → delta → tasks"]
+    MODE -->|"🧰 Crear nueva skill"| ANTI["Guardrail Anti-Chatarra<br/>(#skill)"] --> NEW["Nueva skill validada"]
+```
+
+### 1.2 🗄️ Capa de Backend, APIs y Base de Datos
+
+> **Estado actual del Backend:** Muy sólido en **contratos (`/routes-architect`)**, **gobierno de esquema BD (`/db-guardian`)**, **verificación anti-mock (`/mock-free-audit`)** y **edge serverless (`/cl-flare`)**.  
+> **Huecos detectados (oportunidades futuras):** aún no existe dentro del repo una skill propia de *Backend Architecture/Review* (equivalente a `frontend-standards`/`frontend-review`) ni de *AppSec/OWASP* o *API Integration Testing*.
+
+```mermaid
+flowchart LR
+    PLAN["/pt #plan<br/>(Spec Kit / OpenSpec)"] --> RA["/routes-architect<br/>(autopilot rutas)<br/>REST, WS, OpenAPI, RBAC"]
+    PLAN --> DBG["/db-guardian<br/>(autopilot bd)<br/>ER Mermaid, DB-XXXX, drift, RLS"]
+
+    SDB["/support-db<br/>(consulta ORM read-only)"] -.-> DBG
+    DD["/diccionario-datos<br/>(doc ORM + Word)"] -.-> DBG
+
+    RA --> IMPL["⚙️ Implementación Backend<br/>(Controllers, Services, Repos, Migraciones)"]
+    DBG --> IMPL
+
+    IMPL --> MFA["/mock-free-audit<br/>(autopilot escanear --strict)<br/>CRUD round-trip + Chaos Test"]
+    MFA --> CHG["/change-governance<br/>(CHG-XXXX)"]
+    IMPL -.->|"Si despliega en Edge/Workers"| CF["/cl-flare → 24 Skills Cloudflare"]
+```
+
+### 1.3 🎨 Capa de Frontend SDD, Identidad Visual y UI/UX
+
+```mermaid
+flowchart LR
+    IT["toolkit.config.json"] --> DTS["/design-tokens-source<br/>(autopilot tokens)<br/>WCAG 2.2 AA · cero hex"]
+    RA["routes-map.json"] --> SSA["/screen-spec-architect<br/>(autopilot pantallas)<br/>SCR-XXX por módulo"]
+    DBG["DICCIONARIO_BD.md"] --> SSA
+    DTS --> SSA
+
+    SSA --> SDS["/screen-designer-sdd<br/>(autopilot disenar)<br/>00_relacional + 01_frontend"]
+    SDS --> SBS["/screen-builder-sdd<br/>(autopilot construir)<br/>Multi-agente Frontend-First"]
+
+    ES["/enterprise-sidebar<br/>(RBAC + WCAG)"] -.-> SBS
+    MDES["/motion-design-engineer<br/>(SVG + CSS + WAAPI)"] -.-> SSS["/system-state-screens<br/>(15 estados/errores)"]
+    SBS --> SSS
+
+    MP["Micro-patrones UI<br/>responsividad · vista-fija<br/>orden-dinamico · resaltar-fila"] -.-> SBS
+    FS["/frontend-standards"] -.-> SBS
+    SBS --> FR["/frontend-review"] --> MFA["/mock-free-audit"]
+```
+
+### 1.4 🌐 Capa de Sitio Público, Landing, SEO y Rendimiento
+
+```mermaid
+flowchart LR
+    DTS["/design-tokens-source"] --> LDG["/landing-design-guardian<br/>(aísla landing del sistema privado)"]
+    ATAJOS["6 Atajos landing-*<br/>(recopilar · auditar · aplicar<br/>verificar · actualizar · uniformizar)"] -.-> LDG
+
+    RA["routes-map.json"] --> BUS["/busqueda<br/>(autopilot busqueda)<br/>SEO Full-Stack + GEO/AEO + JSON-LD"]
+    LDG -->|"scope.json + tokens"| BUS
+
+    BUS -->|"score 0-100 + Soft-404"| LPO["/landing-page-optimization-engineering<br/>(autopilot optimizar)<br/>CWV · activos · CRO · lighthouserc"]
+    LDG --> LPO
+```
+
+### 1.5 📝 Capa de Documentación Viva y Gobierno de Cambios (Docs)
+
+```mermaid
+flowchart LR
+    RP["/repo-playbook<br/>PROJECT_PLAYBOOK.md + AGENTS.md + ADRs"] --> PM["/crear-plan-maestro<br/>RF · CU · RBAC · Out-of-Scope"]
+    CODE["Cambios en código (C2–C4)"] --> CHG["/change-governance<br/>(autopilot cambio)<br/>CHG-XXXX · CHANGELOG_INTERNO"]
+    CHG --> ACT["/actualizar-contexto<br/>(desde git diff → docs/arquitectura)"]
+    ACT --> GT["/crear-guia-tecnica<br/>(técnica + Mermaid)"]
+    GT --> MU["/crear-manual-usuario<br/>(usuario final + .docx)"]
+    ACT --> REP["/reporte-semanal-resumen<br/>(commits → informe gerencial)"]
+```
+
+### 1.6 ☁️ Capa de Infraestructura, Cloud, DevOps y Git
+
+```mermaid
+flowchart LR
+    GIT["/resolver-conflicto-merge<br/>(resolución determinista CLI)"] --> READY["Rama limpia y validada"]
+    READY --> CLOUD{"¿Destino Cloud?"}
+
+    CLOUD -->|"Cloudflare"| CF["/cl-flare (autopilot cf)<br/>#crear | #subida | #actualización"] --> CF24["24 Skills Oficiales Cloudflare<br/>(Workers, D1, R2, Durable Objects, Turnstile, etc.)"]
+    CLOUD -->|"Google Cloud (GCP)"| UMS["/update-main-staging<br/>(CI/CD Cloud Build + migraciones + smoke)"] --> DS["/diagnostico-staging<br/>(Cloud Run, Cloud SQL, logs)"]
+```
+
+---
+
+## 2. 🧭 Flujo Natural por Necesidad (Vista Unificada)
 
 Esta gráfica muestra el recorrido natural desde que abres un repositorio hasta que despliegas y documentas el cierre:
 

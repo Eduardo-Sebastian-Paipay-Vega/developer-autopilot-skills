@@ -5,6 +5,70 @@
 
 ---
 
+## 0. 🔄 Ciclo de Vida Completo del Software (SDLC End-to-End con `/pt`, Spec Kit y OpenSpec)
+
+Así entra **`/pt`** junto con **`external/spec-kit`** (proyectos nuevos) y **`external/openspec`** (repositorios existentes/mantenimiento) dentro del ciclo completo de ingeniería de software, desde el día 0 hasta producción y evolución continua:
+
+```mermaid
+flowchart TD
+    REQ(["💡 Idea, Feature, Bug o Repo Ajeno"])
+    PT["⚡ FASE 0 · Entrada Táctica: /pt<br/>autopilot pt contexto → 0 alucinaciones<br/>(#ejecutar | #plan | #prompt | #skill)"]
+
+    REQ --> PT
+
+    subgraph F1["FASE 1 · Reconocimiento y Fundamento"]
+        direction LR
+        GF["🌱 Proyecto Nuevo (Greenfield)<br/>/iniciar-toolkit → /crear-plan-maestro"]
+        BF["🏗️ Repo Existente / Ajeno (Brownfield)<br/>/repo-playbook → /iniciar-toolkit"]
+    end
+
+    subgraph F2["FASE 2 · Especificación SDD y Contratos"]
+        direction TB
+        SK["📘 external/spec-kit<br/>spec.md → plan.md → tasks.md"]
+        OS["📙 external/openspec<br/>proposal.md → spec delta → design.md → tasks.md"]
+        CON["📐 Contratos Compartidos<br/>/routes-architect (routes-map.json)<br/>/db-guardian (DICCIONARIO_BD.md)<br/>/design-tokens-source (design-tokens.json)"]
+        SK --> CON
+        OS --> CON
+    end
+
+    subgraph F3["FASE 3 · Construcción Especializada en Paralelo"]
+        direction LR
+        FE["🎨 Frontend SDD<br/>/screen-spec-architect → /screen-designer-sdd<br/>→ /screen-builder-sdd → /system-state-screens"]
+        BE["🗄️ Backend & Datos<br/>Implementación API + /db-guardian<br/>(+ /support-db)"]
+        PUB["🌐 Sitio Público<br/>/landing-design-guardian → /busqueda (SEO/GEO)<br/>→ /landing-page-optimization-engineering"]
+    end
+
+    subgraph F4["FASE 4 · Calidad, Cero Mocks y Gobernanza"]
+        QA["🛡️ /mock-free-audit (--strict) + /frontend-review"]
+        CHG["📋 /change-governance (CHG-XXXX + commits)"]
+        QA --> CHG
+    end
+
+    subgraph F5["FASE 5 · Despliegue y Cierre Documental"]
+        direction LR
+        DEP["☁️ Deploy & Git<br/>/cl-flare (24 skills CF) | GCP staging<br/>+ /resolver-conflicto-merge"]
+        DOC["📚 Documentación Viva<br/>/actualizar-contexto → /crear-guia-tecnica<br/>+ /crear-manual-usuario + /reporte-semanal-resumen"]
+    end
+
+    PT -->|"Proyecto nuevo"| GF --> SK
+    PT -->|"Repo existente / cambio"| BF --> OS
+
+    CON --> FE
+    CON --> BE
+    CON --> PUB
+
+    FE --> QA
+    BE --> QA
+    PUB --> QA
+
+    CHG --> DEP
+    CHG --> DOC
+
+    DEP -.->|"🔄 Nueva iteración / mantenimiento"| PT
+```
+
+---
+
 ## 1. 🧭 Flujo Natural por Necesidad (¿Qué uso según lo que necesito?)
 
 Esta gráfica muestra el recorrido natural desde que abres un repositorio hasta que despliegas y documentas el cierre:

@@ -16,50 +16,41 @@
 
 ---
 
-## 🗺️ Flujo Natural de Skills por Necesidad
+## 🗺️ Ciclo de Vida Completo del Software (Flujo Natural con `/pt`, Spec Kit y OpenSpec)
 
-> De las **40 skills propias** (+ **24 externas oficiales de Cloudflare** y **2 librerías SDD read-only**: `spec-kit` + `openspec`), el núcleo operativo son **18 skills Core** organizadas en **6 dominios**. El resto son **12 especialistas**, **4 micro-patrones UI** y **6 atajos** de `landing-design-guardian`.  
-> Ver grafo completo de artefactos y auditoría detallada en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
+> De las **40 skills propias** (+ **24 externas oficiales de Cloudflare** y **2 librerías SDD read-only**: `spec-kit` + `openspec`), el núcleo operativo son **18 skills Core** organizadas en **6 dominios**.  
+> **`/pt`** actúa como puerta de entrada táctica para todo el ciclo de vida del software: decide si usar **`spec-kit`** (proyecto nuevo) u **`OpenSpec`** (repo existente), arma prompts de 12 parámetros sin alucinaciones y coordina tus skills Core hasta producción.  
+> Ver grafo de artefactos y auditoría completa en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
 
 ```mermaid
 flowchart TD
-    START(["🎯 ¿Qué necesitas hacer hoy?"])
-    PT["⚡ /pt (Traductor Táctico)<br/>#ejecutar | #plan (Spec Kit/OpenSpec) | #skill | #prompt"]
+    REQ(["💡 Idea, Feature, Bug o Repo Ajeno"])
+    PT["⚡ FASE 0 · /pt (autopilot pt)<br/>#ejecutar | #plan | #prompt | #skill"]
 
-    START -->|"Entrada rápida en lenguaje natural"| PT
-    PT --> A["🔍 Entender repo ajeno"]
-    PT --> B["🚀 Arrancar proyecto"]
-    PT --> C["🏛️ Arquitectura, Rutas y BD"]
-    PT --> D["🎨 Frontend SDD y UI"]
-    PT --> E["🌐 Landing, SEO y Rendimiento"]
-    PT --> F["☁️ Cloud, DevOps y Git"]
-    PT --> G["📝 Cambios y Documentación"]
+    REQ --> PT
 
-    A --> RP["/repo-playbook"] --> IT["/iniciar-toolkit"]
-    B --> IT
+    PT -->|"🌱 Proyecto nuevo (Greenfield)"| GF["/iniciar-toolkit → /crear-plan-maestro"]
+    PT -->|"🏗️ Repo existente (Brownfield)"| BF["/repo-playbook → /iniciar-toolkit"]
 
-    IT -->|"toolkit.config.json"| PM["/crear-plan-maestro"]
-    IT -->|"toolkit.config.json"| DTS["/design-tokens-source"]
+    GF --> SK["📘 external/spec-kit<br/>spec.md → plan.md → tasks.md"]
+    BF --> OS["📙 external/openspec<br/>proposal.md → delta → tasks.md"]
 
-    C --> PM --> RA["/routes-architect"]
-    PM --> DBG["/db-guardian"]
+    SK --> CON["📐 Contratos Únicos<br/>/routes-architect · /db-guardian · /design-tokens-source"]
+    OS --> CON
 
-    D --> DTS --> SSA["/screen-spec-architect"] --> SDS["/screen-designer-sdd"] --> SBS["/screen-builder-sdd"] --> SSS["/system-state-screens"]
-    RA -->|"routes-map.json"| SSA
-    DBG -->|"DICCIONARIO_BD.md"| SSA
+    CON --> FE["🎨 Frontend SDD<br/>/screen-spec → /screen-designer → /screen-builder → /system-state-screens"]
+    CON --> BE["🗄️ Backend & BD<br/>APIs + /db-guardian + /support-db"]
+    CON --> PUB["🌐 Landing, SEO & CWV<br/>/landing-design-guardian → /busqueda → /landing-page-optimization-engineering"]
 
-    E --> LDG["/landing-design-guardian"] --> BUS["/busqueda"] --> LPO["/landing-page-optimization-engineering"]
-    RA -->|"routes-map.json"| BUS
-    DTS -->|"design-tokens.json"| LDG
+    FE --> QA["🛡️ /mock-free-audit (--strict) + /frontend-review"]
+    BE --> QA
+    PUB --> QA
 
-    SBS --> MFA["/mock-free-audit"]
-    MFA -->|"sin mocks"| CHG["/change-governance"]
+    QA --> CHG["📋 /change-governance (CHG-XXXX)"]
+    CHG --> DEP["☁️ Deploy: /cl-flare (24 skills CF) | GCP staging"]
+    CHG --> DOC["📚 /actualizar-contexto → guías, manuales y reporte semanal"]
 
-    F --> CF["/cl-flare → 24 Skills Cloudflare"]
-    F --> GCP["/update-main-staging + /diagnostico-staging"]
-    F --> GIT["/resolver-conflicto-merge"]
-
-    G --> CHG --> ACT["/actualizar-contexto"] --> DOC["/crear-guia-tecnica + /crear-manual-usuario"]
+    DEP -.->|"🔄 Siguiente iteración"| PT
 ```
 
 ---

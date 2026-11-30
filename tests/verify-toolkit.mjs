@@ -757,6 +757,70 @@ try {
     && ptTpls.some((t) => t.id === 'openspec' && t.available && t.files.length > 0));
   check('Integración pt-cli.mjs: verify --strict aprueba 12 parámetros válidos y bloquea skills inventadas',
     ptVerifyOk.passed === true && ptVerifyOk.paramsFound === 12 && ptBlockedBad === true);
+
+  // 7.18 Prueba real de backend-architect/scripts/backend-cli.mjs (scan + init + audit --strict BE-001..BE-007)
+  const beDir = path.join(tmpRoot, 'backend-test-app');
+  fs.mkdirSync(path.join(beDir, 'src', 'modules', 'orders', 'controllers'), { recursive: true });
+  fs.mkdirSync(path.join(beDir, 'src', 'modules', 'orders', 'services'), { recursive: true });
+  fs.writeFileSync(path.join(beDir, 'package.json'), JSON.stringify({
+    name: 'demo-backend',
+    dependencies: { express: '^4.19.0', prisma: '^6.0.0' },
+  }, null, 2), 'utf8');
+  fs.writeFileSync(path.join(beDir, 'src', 'modules', 'orders', 'controllers', 'order.controller.ts'), [
+    "import { userRepo } from '../../users/repositories/user.repo';",
+    'export async function getOrders(req, res) {',
+    '  const rows = await prisma.order.findMany();',
+    '  const sql = `SELECT * FROM orders WHERE id = ${req.params.id}`;',
+    "  const r = await fetch('https://api.example.com/pay');",
+    '  try { return res.json({ rows, sql, r, userRepo }); } catch (e) {}',
+    '}',
+  ].join('\n'), 'utf8');
+
+  const beScript = path.join(SKILLS_DIR, 'backend-architect', 'scripts', 'backend-cli.mjs');
+  const beScan = JSON.parse(execFileSync(process.execPath, [beScript, 'scan', '--dir', beDir, '--json'], { encoding: 'utf8' }));
+  execFileSync(process.execPath, [beScript, 'init', '--dir', beDir], { stdio: 'pipe' });
+
+  let beBlockedDirty = false;
+  try {
+    execFileSync(process.execPath, [beScript, 'audit', '--dir', beDir, '--strict'], { stdio: 'pipe' });
+  } catch {
+    beBlockedDirty = true;
+  }
+  const beDirtyJson = JSON.parse(execFileSync(process.execPath, [beScript, 'audit', '--dir', beDir, '--json'], { encoding: 'utf8' }));
+  const dirtyRules = new Set(beDirtyJson.findings.map((f) => f.rule));
+
+  // Limpiar controller cumpliendo capas, timeout y fronteras
+  fs.writeFileSync(path.join(beDir, 'src', 'modules', 'orders', 'controllers', 'order.controller.ts'), [
+    "import { orderService } from '../services/order.service';",
+    'export async function getOrders(req, res) {',
+    '  const data = await orderService.listOrders(req.user.tenantId);',
+    '  return res.json({ success: true, data });',
+    '}',
+  ].join('\n'), 'utf8');
+  fs.writeFileSync(path.join(beDir, 'src', 'modules', 'orders', 'services', 'order.service.ts'), [
+    'export const orderService = {',
+    '  async listOrders(tenantId: string) {',
+    "    const resp = await fetch('https://api.example.com/pay', { signal: AbortSignal.timeout(5000) });",
+    '    return { tenantId, ok: resp.ok };',
+    '  },',
+    '};',
+  ].join('\n'), 'utf8');
+  const beCleanJson = JSON.parse(execFileSync(process.execPath, [beScript, 'audit', '--dir', beDir, '--strict', '--json'], { encoding: 'utf8' }));
+
+  check('Integración backend-cli.mjs: detecta stack Express+Prisma y bloquea BE-001 (SQL en controller), BE-002 (SQLi), BE-003 (sin timeout), BE-004 (catch vacío) y BE-007 (frontera módulo)',
+    beScan.frameworks.includes('Express')
+    && beScan.orms.includes('Prisma')
+    && beBlockedDirty === true
+    && dirtyRules.has('BE-001')
+    && dirtyRules.has('BE-002')
+    && dirtyRules.has('BE-003')
+    && dirtyRules.has('BE-004')
+    && dirtyRules.has('BE-007'));
+  check('Integración backend-cli.mjs: init crea BACKEND_ARCHITECTURE.md + boundaries.json y audit --strict aprueba código limpio',
+    fs.existsSync(path.join(beDir, 'docs', 'backend', 'BACKEND_ARCHITECTURE.md'))
+    && fs.existsSync(path.join(beDir, 'docs', 'backend', 'boundaries.json'))
+    && beCleanJson.passed === true
+    && beCleanJson.criticalOrHighCount === 0);
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

@@ -1,4 +1,8 @@
-# 🚀 Developer Autopilot Skills — Enterprise & Fullstack AI Toolkit
+<p align="center">
+  <img src="assets/logo.jpg" alt="Developer Autopilot Skills Logo" width="180" />
+</p>
+
+<h1 align="center">🚀 Developer Autopilot Skills — Enterprise & Fullstack AI Toolkit</h1>
 
 > **Kit integral de 39 skills de ingeniería de software, diseño visual, motion engineering, gobierno de cambios y DevOps para agentes de IA (Claude Code, Cursor, Antigravity, Gemini CLI, Windsurf).**  
 > Diseñado para que cualquier desarrollador pueda llegar a cualquier proyecto, empresa o cliente y disponer de un copiloto con estándares de clase mundial sin fricción ni configuraciones manuales.

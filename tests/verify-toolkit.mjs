@@ -821,6 +821,60 @@ try {
     && fs.existsSync(path.join(beDir, 'docs', 'backend', 'boundaries.json'))
     && beCleanJson.passed === true
     && beCleanJson.criticalOrHighCount === 0);
+
+  // 7.19 Prueba real de appsec-engineering/scripts/appsec-cli.mjs (scan + init + audit --strict SEC-001..SEC-008)
+  const secDir = path.join(tmpRoot, 'appsec-test-app');
+  fs.mkdirSync(path.join(secDir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(secDir, 'package.json'), JSON.stringify({
+    name: 'demo-appsec',
+    dependencies: { helmet: '^8.0.0', zod: '^3.23.0', argon2: '^0.41.0' },
+  }, null, 2), 'utf8');
+  fs.writeFileSync(path.join(secDir, '.env'), 'DEMO=1\n', 'utf8');
+  fs.writeFileSync(path.join(secDir, '.gitignore'), 'node_modules/\n', 'utf8');
+  fs.writeFileSync(path.join(secDir, 'src', 'auth.ts'), [
+    "const JWT_SECRET = 'super-hardcoded-secret-12345';",
+    "localStorage.setItem('access_token', 'abc');",
+    'const html = { dangerouslySetInnerHTML: { __html: userBio } };',
+    "const agent = { rejectUnauthorized: false };",
+    "const corsCfg = { origin: '*', credentials: true };",
+    'export { JWT_SECRET, html, agent, corsCfg };',
+  ].join('\n'), 'utf8');
+
+  const secScript = path.join(SKILLS_DIR, 'appsec-engineering', 'scripts', 'appsec-cli.mjs');
+  const secScan = JSON.parse(execFileSync(process.execPath, [secScript, 'scan', '--dir', secDir, '--json'], { encoding: 'utf8' }));
+  execFileSync(process.execPath, [secScript, 'init', '--dir', secDir], { stdio: 'pipe' });
+
+  let secBlockedDirty = false;
+  try {
+    execFileSync(process.execPath, [secScript, 'audit', '--dir', secDir, '--strict'], { stdio: 'pipe' });
+  } catch {
+    secBlockedDirty = true;
+  }
+  const secDirtyJson = JSON.parse(execFileSync(process.execPath, [secScript, 'audit', '--dir', secDir, '--json'], { encoding: 'utf8' }));
+  const secRules = new Set(secDirtyJson.findings.map((f) => f.rule));
+
+  // Limpiar hallazgos: .gitignore cubre .env y código seguro
+  fs.writeFileSync(path.join(secDir, '.gitignore'), 'node_modules/\n.env\n', 'utf8');
+  fs.writeFileSync(path.join(secDir, 'src', 'auth.ts'), [
+    'const secret = process.env.JWT_SECRET;',
+    "res.cookie('session_token', token, { httpOnly: true, secure: true, sameSite: 'lax' });",
+    'export { secret };',
+  ].join('\n'), 'utf8');
+  const secCleanJson = JSON.parse(execFileSync(process.execPath, [secScript, 'audit', '--dir', secDir, '--strict', '--json'], { encoding: 'utf8' }));
+
+  check('Integración appsec-cli.mjs: detecta protecciones y bloquea SEC-001 (secreto), SEC-002 (localStorage JWT), SEC-003 (XSS), SEC-005 (CORS *), SEC-007 (TLS off) y SEC-008 (.env sin gitignore)',
+    secScan.detectedProtections.includes('helmet')
+    && secBlockedDirty === true
+    && secRules.has('SEC-001')
+    && secRules.has('SEC-002')
+    && secRules.has('SEC-003')
+    && secRules.has('SEC-005')
+    && secRules.has('SEC-007')
+    && secRules.has('SEC-008'));
+  check('Integración appsec-cli.mjs: init crea APPSEC_BASELINE.md y audit --strict aprueba código limpio',
+    fs.existsSync(path.join(secDir, 'docs', 'seguridad', 'APPSEC_BASELINE.md'))
+    && secCleanJson.passed === true
+    && secCleanJson.criticalOrHighCount === 0);
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

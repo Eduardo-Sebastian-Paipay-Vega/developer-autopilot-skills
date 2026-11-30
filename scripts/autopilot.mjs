@@ -163,6 +163,7 @@ function printHelp() {
   console.log('  autopilot playbook          (reconocer)   Playbook de repo ajeno: escanear|iniciar|verificar (PROJECT_PLAYBOOK + AGENTS + baseline)');
   console.log('  autopilot pt                (prompt)      Traductor táctico /pt: contexto|plantillas|verificar (12 parámetros + Spec Kit/OpenSpec)');
   console.log('  autopilot backend           (be)          Arquitectura interna Backend: escanear|iniciar|auditar (capas, SQLi, timeouts, fronteras BE-001..008)');
+  console.log('  autopilot seguridad         (appsec)      AppSec & OWASP Top 10: escanear|iniciar|auditar (secretos, JWT, XSS, CORS, TLS SEC-001..010)');
   console.log('  autopilot externas          (external)    Comprueba/actualiza externas read-only (Cloudflare + Spec Kit + OpenSpec) [--check]');
   console.log('  autopilot nueva-skill       (new-skill)   Crea nueva skill validada en la fuente única');
   console.log('  autopilot verificar         (verify)      Ejecuta la suite completa de verificación');
@@ -240,6 +241,10 @@ function main() {
     const hasDir = rest.includes('--dir');
     const beArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
     runNode('.claude/skills/backend-architect/scripts/backend-cli.mjs', beArgs, CALLER_CWD);
+  } else if (cmd === 'seguridad' || cmd === 'appsec' || cmd === 'security') {
+    const hasDir = rest.includes('--dir');
+    const secArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
+    runNode('.claude/skills/appsec-engineering/scripts/appsec-cli.mjs', secArgs, CALLER_CWD);
   } else if (cmd === 'external' || cmd === 'externas') {
     runNode('scripts/sync-external.mjs', rest);
   } else if (cmd === 'new-skill' || cmd === 'nueva-skill') {

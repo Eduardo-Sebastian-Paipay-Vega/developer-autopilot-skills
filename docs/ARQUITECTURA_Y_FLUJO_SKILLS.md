@@ -1,6 +1,6 @@
 # 🗺️ Arquitectura, Flujo Natural y Auditoría Completa de Skills
 
-> **Inventario auditado:** **41 skills propias** (`.claude/skills/`) + **24 skills externas oficiales de Cloudflare** (`external/cloudflare-skills/`, read-only) = **65 skills instalables** + **2 librerías SDD de plantillas read-only** (`external/spec-kit` y `external/openspec`, consumidas por `/pt`).  
+> **Inventario auditado:** **42 skills propias** (`.claude/skills/`) + **24 skills externas oficiales de Cloudflare** (`external/cloudflare-skills/`, read-only) = **66 skills instalables** + **2 librerías SDD de plantillas read-only** (`external/spec-kit` y `external/openspec`, consumidas por `/pt`).  
 > **Objetivo:** Ordenar el ecosistema por **necesidad real**, transparentar qué skills alimentan a qué otras skills (grafo de artefactos), y separar con honestidad qué es **Core**, qué es **Especialista**, qué es **Micro-patrón UI** y qué son **Atajos/Wrappers candidatos a consolidar**.
 
 ---
@@ -38,8 +38,8 @@ flowchart TD
         PUB["🌐 Sitio Público<br/>/landing-design-guardian → /busqueda (SEO/GEO)<br/>→ /landing-page-optimization-engineering"]
     end
 
-    subgraph F4["FASE 4 · Calidad, Cero Mocks y Gobernanza"]
-        QA["🛡️ /mock-free-audit (--strict) + /frontend-review"]
+    subgraph F4["FASE 4 · Seguridad AppSec, Calidad, Cero Mocks y Gobernanza"]
+        QA["🛡️ /appsec-engineering (--strict) + /mock-free-audit (--strict) + /frontend-review"]
         CHG["📋 /change-governance (CHG-XXXX + commits)"]
         QA --> CHG
     end
@@ -85,10 +85,10 @@ flowchart LR
     MODE -->|"🧰 Crear nueva skill"| ANTI["Guardrail Anti-Chatarra<br/>(#skill)"] --> NEW["Nueva skill validada"]
 ```
 
-### 1.2 🗄️ Capa de Backend, APIs y Base de Datos
+### 1.2 🗄️ Capa de Backend, APIs, Base de Datos y Seguridad AppSec
 
-> **Estado actual del Backend:** Completo en **contratos (`/routes-architect`)**, **arquitectura interna y fronteras (`/backend-architect`)**, **gobierno de esquema BD (`/db-guardian`)**, **verificación anti-mock (`/mock-free-audit`)** y **edge serverless (`/cl-flare`)**.  
-> **Próxima evolución planificada:** integrar `appsec-engineering` (OWASP/RBAC/secretos) y `engineering-qa` (Unit/Integration/Contract/E2E) en el flujo.
+> **Estado actual del Backend & AppSec:** Completo en **contratos (`/routes-architect`)**, **arquitectura interna y fronteras (`/backend-architect`)**, **ciberseguridad OWASP/DevSecOps (`/appsec-engineering`)**, **gobierno de esquema BD (`/db-guardian`)**, **verificación anti-mock (`/mock-free-audit`)** y **edge serverless (`/cl-flare`)**.  
+> **Próxima evolución planificada (Fase 3):** `engineering-qa` (Unit/Integration/Contract/E2E y cobertura).
 
 ```mermaid
 flowchart LR
@@ -101,7 +101,8 @@ flowchart LR
     RA --> BA["/backend-architect<br/>(autopilot backend)<br/>Capas · Transacciones · Idempotencia<br/>Fronteras BE-001..BE-008"]
     DBG --> BA
 
-    BA --> MFA["/mock-free-audit<br/>(autopilot escanear --strict)<br/>CRUD round-trip + Chaos Test"]
+    BA --> SEC["/appsec-engineering<br/>(autopilot seguridad --strict)<br/>OWASP · JWT HttpOnly · RBAC/ABAC<br/>SEC-001..SEC-010"]
+    SEC --> MFA["/mock-free-audit<br/>(autopilot escanear --strict)<br/>CRUD round-trip + Chaos Test"]
     MFA --> CHG["/change-governance<br/>(CHG-XXXX)"]
     BA -.->|"Si despliega en Edge/Workers"| CF["/cl-flare → 24 Skills Cloudflare"]
 ```
@@ -311,7 +312,7 @@ Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39
 
 | Nivel | Significado | Cantidad |
 | :--- | :--- | :---: |
-| **🟢 Core (Motor Principal)** | Tiene CLI propio o gobierna un flujo completo con artefactos compartidos. Es lo que usas en el día a día. | **19** |
+| **🟢 Core (Motor Principal)** | Tiene CLI propio o gobierna un flujo completo con artefactos compartidos. Es lo que usas en el día a día. | **20** |
 | **🔵 Especialista** | Resuelve una necesidad específica y clara sin solaparse con el flujo principal (ej. sidebar, motion, GCP, Git, manuales). | **12** |
 | **🟡 Micro-patrón UI** | Receta puntual de UI/Tablas (sin CLI). La consumen `screen-builder-sdd` y `frontend-standards`, o se invoca en mantenimiento puntual. | **4** |
 | **🟠 Atajo / Wrapper** | Wrapper ligero (15–32 líneas) que invoca una fase de `landing-design-guardian`. Candidato a consolidar si quieres menos ruido. | **6** |
@@ -329,13 +330,14 @@ Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39
 | **`iniciar-toolkit`** | 🟢 Core | `autopilot iniciar` | Alimenta a todo el toolkit vía `toolkit.config.json` | **Esencial.** Puerta de entrada para proyectos propios/nuevos. |
 | **`repo-playbook`** | 🟢 Core | `autopilot playbook` | Conecta con `iniciar-toolkit`, `routes-architect`, `db-guardian`, `design-tokens-source`, `busqueda`, `change-governance` | **Esencial.** Puerta de entrada para repos ajenos/heredados (Vibe Coding seguro). |
 
-### Dominio 2 · Arquitectura, Rutas, Backend, Base de Datos e Integridad (7 skills)
+### Dominio 2 · Arquitectura, Rutas, Backend, Base de Datos y Seguridad (8 skills)
 
 | Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
 | :--- | :---: | :--- | :--- | :--- |
 | **`crear-plan-maestro`** | 🟢 Core | — | Alimenta a `routes-architect`, `screen-spec-architect`, `crear-guia-tecnica` | **Esencial.** Fuente primaria de RF, CU, RBAC y Out-of-Scope. |
 | **`routes-architect`** | 🟢 Core | `autopilot rutas` | Consume Plan Maestro; alimenta a `backend-architect`, `screen-spec-architect`, `busqueda`, `system-state-screens`, `landing-design-guardian` | **Esencial.** Fuente única de rutas FE/API/WS (`routes-map.json`). |
-| **`backend-architect`** | 🟢 Core | `autopilot backend` | Consume `routes-map.json` + `DICCIONARIO_BD.md`; audita capas, SQLi, timeouts y fronteras de módulos (`BE-001..BE-008`); entrega a `mock-free-audit` | **Esencial.** Gobierna el interior del backend y fronteras arquitectónicas. |
+| **`backend-architect`** | 🟢 Core | `autopilot backend` | Consume `routes-map.json` + `DICCIONARIO_BD.md`; audita capas, SQLi, timeouts y fronteras de módulos (`BE-001..BE-008`); entrega a `appsec-engineering` y `mock-free-audit` | **Esencial.** Gobierna el interior del backend y fronteras arquitectónicas. |
+| **`appsec-engineering`** | 🟢 Core | `autopilot seguridad` | Seguridad transversal sobre Backend, Frontend y BD (OWASP Top 10, JWT HttpOnly, RBAC/ABAC, multi-tenant, secretos, CORS, TLS `SEC-001..SEC-010`) | **Esencial.** Security-by-Design integrado al ciclo principal. |
 | **`db-guardian`** | 🟢 Core | `autopilot bd` | Coordina `support-db`, `diccionario-datos`; alimenta a `screen-spec-architect`, `change-governance` | **Esencial.** Guardián activo de esquema, ER Mermaid y `DB-XXXX`. |
 | **`mock-free-audit`** | 🟢 Core | `autopilot escanear` | Consume `support-db`, `system-state-screens`; valida antes de `change-governance` | **Esencial.** Único verificador anti-mock (`MK-001`–`MK-015`). |
 | **`support-db`** | 🔵 Especialista | — | Apoya a `db-guardian` y `mock-free-audit` | **Conservar como apoyo.** Consulta rápida read-only de modelos ORM. *Solapamiento parcial con `db-guardian`.* |

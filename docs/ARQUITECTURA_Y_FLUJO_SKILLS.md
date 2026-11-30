@@ -1,0 +1,245 @@
+# 🗺️ Arquitectura, Flujo Natural y Auditoría Completa de Skills
+
+> **Inventario auditado:** **39 skills propias** (`.claude/skills/`) + **24 skills externas oficiales de Cloudflare** (`external/cloudflare-skills/`, read-only) = **63 skills totales**.  
+> **Objetivo:** Ordenar el ecosistema por **necesidad real**, transparentar qué skills alimentan a qué otras skills (grafo de artefactos), y separar con honestidad qué es **Core**, qué es **Especialista**, qué es **Micro-patrón UI** y qué son **Atajos/Wrappers candidatos a consolidar**.
+
+---
+
+## 1. 🧭 Flujo Natural por Necesidad (¿Qué uso según lo que necesito?)
+
+Esta gráfica muestra el recorrido natural desde que abres un repositorio hasta que despliegas y documentas el cierre:
+
+```mermaid
+flowchart TD
+    START(["🎯 Inicio: ¿Qué necesitas hacer?"])
+
+    START --> N1["🔍 Entender repo ajeno / heredado"]
+    START --> N2["🚀 Arrancar / configurar proyecto"]
+    START --> N3["🏛️ Definir arquitectura, rutas y BD"]
+    START --> N4["🎨 Diseñar y construir Frontend SDD"]
+    START --> N5["🌐 Optimizar Landing, SEO y Rendimiento"]
+    START --> N6["☁️ Desplegar / DevOps / Git"]
+    START --> N7["📝 Gobernar cambios y documentar cierre"]
+
+    subgraph D1["1. Arranque y Contexto"]
+        RP["/repo-playbook<br/>(autopilot playbook)"]
+        IT["/iniciar-toolkit<br/>(autopilot iniciar)"]
+        RP -->|"PROJECT_PLAYBOOK.md + AGENTS.md"| IT
+    end
+
+    subgraph D2["2. Arquitectura, Rutas y Datos"]
+        PM["/crear-plan-maestro"]
+        RA["/routes-architect<br/>(autopilot rutas)"]
+        DBG["/db-guardian<br/>(autopilot bd)"]
+        MFA["/mock-free-audit<br/>(autopilot escanear)"]
+        PM -->|"RF, CU, RBAC"| RA
+        PM -->|"Entidades"| DBG
+        RA -->|"routes-map.json"| MFA
+        DBG -->|"DICCIONARIO_BD.md"| MFA
+    end
+
+    subgraph D3["3. Identidad Visual y Frontend SDD"]
+        DTS["/design-tokens-source<br/>(autopilot tokens)"]
+        SSA["/screen-spec-architect<br/>(autopilot pantallas)"]
+        SDS["/screen-designer-sdd<br/>(autopilot disenar)"]
+        SBS["/screen-builder-sdd<br/>(autopilot construir)"]
+        SSS["/system-state-screens"]
+        DTS -->|"design-tokens.json"| SSA
+        SSA -->|"SCR-XXX por módulo"| SDS
+        SDS -->|"00_relacional + 01_frontend"| SBS
+        SBS --> SSS
+    end
+
+    subgraph D4["4. Sitio Público, Landing y SEO"]
+        LDG["/landing-design-guardian<br/>(+ 6 atajos landing-*)"]
+        BUS["/busqueda<br/>(autopilot busqueda)"]
+        LPO["/landing-page-optimization-engineering<br/>(autopilot optimizar)"]
+        LDG -->|"scope.json + tokens"| BUS
+        BUS -->|"seo-audit + JSON-LD"| LPO
+    end
+
+    subgraph D5["5. DevOps, Cloud y Git"]
+        CF["/cl-flare<br/>(autopilot cf)"]
+        CFEXT["24 Skills Oficiales<br/>Cloudflare (read-only)"]
+        GCP["/update-main-staging<br/>+ /diagnostico-staging"]
+        GIT["/resolver-conflicto-merge"]
+        CF --> CFEXT
+    end
+
+    subgraph D6["6. Gobierno de Cambios y Documentación"]
+        CHG["/change-governance<br/>(autopilot cambio)"]
+        ACT["/actualizar-contexto"]
+        DOC["/crear-guia-tecnica<br/>+ /crear-manual-usuario"]
+        REP["/reporte-semanal-resumen"]
+        CHG --> ACT --> DOC --> REP
+    end
+
+    N1 --> RP
+    N2 --> IT
+    N3 --> PM
+    N4 --> DTS
+    N5 --> LDG
+    N6 --> CF
+    N6 --> GCP
+    N6 --> GIT
+    N7 --> CHG
+
+    IT -->|"toolkit.config.json"| PM
+    IT -->|"toolkit.config.json"| DTS
+    RA -->|"routes-map.json"| SSA
+    RA -->|"routes-map.json"| BUS
+    DTS -->|"design-tokens.json"| LDG
+    SBS -->|"código UI real"| MFA
+    MFA -->|"verificado sin mocks"| CHG
+```
+
+---
+
+## 2. 🔗 Grafo de Interconexiones (Skills que usan otras Skills)
+
+El toolkit no es una lista aislada de prompts: las skills **Core** se pasan **artefactos JSON/Markdown verificables** entre sí:
+
+```mermaid
+flowchart LR
+    IT["/iniciar-toolkit"] -->|toolkit.config.json| PM["/crear-plan-maestro"]
+    IT -->|toolkit.config.json| DTS["/design-tokens-source"]
+    RP["/repo-playbook"] -->|PROJECT_PLAYBOOK.md| IT
+    RP -.->|referencia| RA["/routes-architect"]
+    RP -.->|referencia| DBG["/db-guardian"]
+
+    PM -->|plan-maestro.md| RA
+    RA -->|routes-map.json| SSA["/screen-spec-architect"]
+    RA -->|routes-map.json| SSS["/system-state-screens"]
+    RA -->|routes-map.json| BUS["/busqueda"]
+    RA -->|routes-map.json| LDG["/landing-design-guardian"]
+
+    DBG -->|DICCIONARIO_BD.md| SSA
+    SDB["/support-db"] -.->|consulta ORM| DBG
+    DD["/diccionario-datos"] -.->|doc ORM/Word| DBG
+
+    DTS -->|design-tokens.json| SSA
+    DTS -->|design-tokens.json| ES["/enterprise-sidebar"]
+    DTS -->|design-tokens.json| MDES["/motion-design-engineer"]
+    DTS -->|design-tokens.json| LDG
+    DTS -->|design-tokens.json| BUS
+
+    SSA -->|SCR-XXX| SDS["/screen-designer-sdd"]
+    SDS -->|00_relacional + 01_frontend| SBS["/screen-builder-sdd"]
+    ES -.->|sidebar RBAC| SBS
+    SSS -.->|15 estados/errores| SBS
+    MDES -.->|animaciones SVG/CSS| SSS
+    MP["Micro-patrones UI<br/>(responsividad, vista-fija,<br/>orden-dinamico, resaltar-fila)"] -.->|recetas puntuales| SBS
+
+    SBS -->|UI + DTOs| MFA["/mock-free-audit"]
+    MFA -->|auditoría real| CHG["/change-governance"]
+    CHG -->|CHG-XXXX| ACT["/actualizar-contexto"]
+
+    LDG -->|tokens landing| LPO["/landing-page-optimization-engineering"]
+    BUS -->|auditoría SEO/GEO| LPO
+
+    CF["/cl-flare"] -->|orquesta| CF24["24 Skills Cloudflare"]
+    CF -.->|usa rutas y BD| RA
+    CF -.->|usa rutas y BD| DBG
+```
+
+---
+
+## 3. 🧩 Separación por Dominios y Nivel de Madurez
+
+Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39 skills propias** pertenece a **1 solo dominio** y tiene **1 nivel jerárquico**:
+
+| Nivel | Significado | Cantidad |
+| :--- | :--- | :---: |
+| **🟢 Core (Motor Principal)** | Tiene CLI propio o gobierna un flujo completo con artefactos compartidos. Es lo que usas en el día a día. | **17** |
+| **🔵 Especialista** | Resuelve una necesidad específica y clara sin solaparse con el flujo principal (ej. sidebar, motion, GCP, Git, manuales). | **12** |
+| **🟡 Micro-patrón UI** | Receta puntual de UI/Tablas (sin CLI). La consumen `screen-builder-sdd` y `frontend-standards`, o se invoca en mantenimiento puntual. | **4** |
+| **🟠 Atajo / Wrapper** | Wrapper ligero (15–32 líneas) que invoca una fase de `landing-design-guardian`. Candidato a consolidar si quieres menos ruido. | **6** |
+| **☁️ Externa Read-Only** | Submódulo oficial `cloudflare/skills` coordinado por `/cl-flare`. | **24** |
+
+---
+
+## 4. 🔎 Auditoría Completa de las 39 Skills Propias
+
+### Dominio 1 · Arranque, Reconocimiento y Contexto (2 skills)
+
+| Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
+| :--- | :---: | :--- | :--- | :--- |
+| **`iniciar-toolkit`** | 🟢 Core | `autopilot iniciar` | Alimenta a todo el toolkit vía `toolkit.config.json` | **Esencial.** Puerta de entrada para proyectos propios/nuevos. |
+| **`repo-playbook`** | 🟢 Core | `autopilot playbook` | Conecta con `iniciar-toolkit`, `routes-architect`, `db-guardian`, `design-tokens-source`, `busqueda`, `change-governance` | **Esencial.** Puerta de entrada para repos ajenos/heredados (Vibe Coding seguro). |
+
+### Dominio 2 · Arquitectura, Rutas, Base de Datos e Integridad Backend (6 skills)
+
+| Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
+| :--- | :---: | :--- | :--- | :--- |
+| **`crear-plan-maestro`** | 🟢 Core | — | Alimenta a `routes-architect`, `screen-spec-architect`, `crear-guia-tecnica` | **Esencial.** Fuente primaria de RF, CU, RBAC y Out-of-Scope. |
+| **`routes-architect`** | 🟢 Core | `autopilot rutas` | Consume Plan Maestro; alimenta a `screen-spec-architect`, `busqueda`, `system-state-screens`, `landing-design-guardian` | **Esencial.** Fuente única de rutas FE/API/WS (`routes-map.json`). |
+| **`db-guardian`** | 🟢 Core | `autopilot bd` | Coordina `support-db`, `diccionario-datos`; alimenta a `screen-spec-architect`, `change-governance` | **Esencial.** Guardián activo de esquema, ER Mermaid y `DB-XXXX`. |
+| **`mock-free-audit`** | 🟢 Core | `autopilot escanear` | Consume `support-db`, `system-state-screens`; valida antes de `change-governance` | **Esencial.** Único verificador anti-mock (`MK-001`–`MK-015`). |
+| **`support-db`** | 🔵 Especialista | — | Apoya a `db-guardian` y `mock-free-audit` | **Conservar como apoyo.** Consulta rápida read-only de modelos ORM. *Solapamiento parcial con `db-guardian`.* |
+| **`diccionario-datos`** | 🔵 Especialista | — | Apoya a `db-guardian` | **Conservar o fusionar.** Su valor diferencial hoy es documentar comentarios ORM/PostgreSQL y exportar a Word. *Solapamiento parcial con `db-guardian`.* |
+
+### Dominio 3 · Identidad Visual, Diseño y Frontend SDD (13 skills)
+
+| Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
+| :--- | :---: | :--- | :--- | :--- |
+| **`design-tokens-source`** | 🟢 Core | `autopilot tokens` | Alimenta a `screen-spec-architect`, `screen-builder-sdd`, `enterprise-sidebar`, `motion-design-engineer`, `landing-design-guardian`, `busqueda` | **Esencial.** Fuente única de verdad visual (`design-tokens.json` + WCAG). |
+| **`screen-spec-architect`** | 🟢 Core | `autopilot pantallas` | SDD #1: consume `routes-map.json` + `design-tokens.json` + `DICCIONARIO_BD.md` → genera `SCR-XXX` | **Esencial.** Especificación modular Frontend-First. |
+| **`screen-designer-sdd`** | 🟢 Core | `autopilot disenar` | SDD #2: consume `SCR-XXX` → genera `00_relacional.md` + `01_frontend.md` (UI-STD-001) | **Esencial.** Diseño multi-agente por pantalla. |
+| **`screen-builder-sdd`** | 🟢 Core | `autopilot construir` | SDD #3: consume `00_relacional` + `01_frontend` + `design-tokens.json` → programa pantallas reales | **Esencial.** Constructor multi-agente Frontend-First. |
+| **`system-state-screens`** | 🟢 Core | — | Consume `routes-architect` y `motion-design-engineer`; usado por `screen-builder-sdd` y `mock-free-audit` | **Esencial.** Cablea las 15 pantallas de estado/error/transición. |
+| **`enterprise-sidebar`** | 🔵 Especialista | — | Consume `design-tokens-source` y `motion-design-engineer`; usado por `screen-builder-sdd` | **Conservar.** Resuelve un patrón complejo (RBAC + WCAG + Flyout/Drawer). |
+| **`motion-design-engineer`** | 🔵 Especialista | CLI interno MDES | Consume `design-tokens-source` y `landing-design-guardian`; apoya a `system-state-screens` | **Conservar.** Sistema completo (38 archivos) de animaciones vectoriales. |
+| **`frontend-standards`** | 🔵 Especialista | — | Referencia `design-tokens-source` y los 4 micro-patrones UI | **Revisar peso (603 líneas).** Muy enfocada originalmente en Angular/PrimeNG; útil como estándar, pero conviene mantenerla alineada al stack agnóstico de `screen-builder-sdd`. |
+| **`frontend-review`** | 🔵 Especialista | — | Referenciada por `crear-plan-maestro` | **Conservar.** Auditoría puntual de un componente ya existente. |
+| **`responsividad`** | 🟡 Micro-patrón UI | — | Referenciada por `screen-spec-architect`, `screen-builder-sdd`, `system-state-screens`, `frontend-standards` | **Conservar como micro-patrón.** Útil para fixes móviles puntuales (`<768px`). |
+| **`mejorar-vista-fija`** | 🟡 Micro-patrón UI | — | Referenciada por `screen-spec-architect`, `screen-builder-sdd`, `frontend-standards` | **Conservar como micro-patrón.** Útil para tablas densas con sticky header. |
+| **`tabla-orden-dinamico`** | 🟡 Micro-patrón UI | — | Referenciada por `screen-spec-architect` | **Conservar como micro-patrón.** Receta puntual para reordenar/redimensionar columnas. |
+| **`resaltar-fila-abierta`** | 🟡 Micro-patrón UI | — | Referenciada por `screen-spec-architect`, `frontend-standards` | **Conservar como micro-patrón.** Receta puntual para feedback visual en modales sobre tablas. |
+
+### Dominio 4 · Sitio Público, Landing, SEO y Rendimiento (9 skills)
+
+| Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
+| :--- | :---: | :--- | :--- | :--- |
+| **`landing-design-guardian`** | 🟢 Core | CLI interno | Consume `design-tokens-source` y `routes-architect`; coordina las 6 `landing-*` | **Esencial.** Protege el sistema privado del diseño del landing público. |
+| **`busqueda`** | 🟢 Core | `autopilot busqueda` | Consume `routes-map.json`, `design-tokens.json`, `scope.json`; alimenta a `landing-page-optimization-engineering` | **Esencial.** Ingeniería SEO Full-Stack + AI Search (GEO/AEO). |
+| **`landing-page-optimization-engineering`** | 🟢 Core | `autopilot optimizar` | Consume `busqueda`, `design-tokens-source`, `landing-design-guardian` | **Esencial.** Optimización de Core Web Vitals, activos y CRO (`F0–F10`). |
+| **`landing-uniformizar`** | 🟠 Atajo / Wrapper | — | Wrapper (20 líneas) de `landing-design-guardian` | **Candidata a consolidar.** Es un atajo de flujo completo; no tiene lógica ni script propio. |
+| **`landing-recopilar`** | 🟠 Atajo / Wrapper | — | Wrapper (26 líneas) de `landing-design-guardian` | **Candidata a consolidar.** Subfase de extracción. |
+| **`landing-auditar`** | 🟠 Atajo / Wrapper | — | Wrapper (19 líneas) de `landing-design-guardian` | **Candidata a consolidar.** Subfase de auditoría. |
+| **`landing-aplicar`** | 🟠 Atajo / Wrapper | — | Wrapper (32 líneas) de `landing-design-guardian` | **Candidata a consolidar.** Subfase de aplicación. |
+| **`landing-verificar`** | 🟠 Atajo / Wrapper | — | Wrapper (20 líneas) de `landing-design-guardian` | **Candidata a consolidar.** Subfase de verificación. |
+| **`landing-actualizar`** | 🟠 Atajo / Wrapper | — | Wrapper (15 líneas) de `landing-design-guardian` | **Candidata a consolidar.** Subfase de versionado. |
+
+### Dominio 5 · Documentación Viva y Gobierno de Cambios (4 skills)
+
+| Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
+| :--- | :---: | :--- | :--- | :--- |
+| **`change-governance`** | 🟢 Core | `autopilot cambio` | Cierra el ciclo de `mock-free-audit` y dispara `actualizar-contexto` | **Esencial.** Registro trazable `CHG-XXXX` (SIGCS) para cambios C2–C4. |
+| **`actualizar-contexto`** | 🟢 Core | — | Disparada al cerrar cambios; enlaza con `db-guardian` | **Esencial.** Mantiene `docs/arquitectura` viva desde `git diff`. |
+| **`crear-guia-tecnica`** | 🔵 Especialista | — | Enlaza con `crear-manual-usuario` | **Conservar.** Documentación técnica de módulo con Mermaid. |
+| **`crear-manual-usuario`** | 🔵 Especialista | Conversor `.docx` | Complemento no técnico de `crear-guia-tecnica` | **Conservar.** Entregable final en Word para clientes/usuarios. |
+
+### Dominio 6 · Git, DevOps, Cloud y Reportes (5 skills + 24 externas)
+
+| Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
+| :--- | :---: | :--- | :--- | :--- |
+| **`cl-flare`** | 🟢 Core | `autopilot cf` | Orquesta las **24 skills externas de Cloudflare**; se apoya en `routes-architect`, `db-guardian`, `busqueda`, `change-governance` | **Esencial.** Orquestador multi-agente para Cloudflare. |
+| **`resolver-conflicto-merge`** | 🔵 Especialista | — | Utilidad Git independiente | **Conservar.** Alto valor táctico, cero solapamiento. |
+| **`reporte-semanal-resumen`** | 🔵 Especialista | Script Git | Utilidad de gestión independiente | **Conservar.** Traduce commits semanales a lenguaje de gerencia. |
+| **`diagnostico-staging`** | 🔵 Especialista | — | Apoya a `update-main-staging` | **Nicho GCP.** Conservar si usas Cloud Run / Cloud SQL; opcional si migras 100% a Cloudflare. |
+| **`update-main-staging`** | 🔵 Especialista | — | Usa `diagnostico-staging` | **Nicho GCP.** Conservar si despliegas en GCP Cloud Build / Cloud Run. |
+| **`external/cloudflare-skills` (24)** | ☁️ Externa | `autopilot externas` | Invocadas selectivamente por `/cl-flare` | **Read-Only.** Nunca editar manualmente; se actualizan con `sync-external.mjs`. |
+
+---
+
+## 5. 🧹 Veredicto de Auditoría: ¿Hay "skills chatarra"?
+
+**Conclusión honesta:** No hay skills "rotas" ni basura pura, pero sí existe **inflación visual de catálogo** por 3 causas concretas:
+
+1. **6 Atajos `landing-*` (15–32 líneas cada uno):** Representan el **15% del catálogo** (`6 de 39`) pero son en realidad **subcomandos de `landing-design-guardian`**. Si en el futuro decides consolidarlos dentro de `landing-design-guardian` (como `/landing-design-guardian recopilar|auditar|aplicar|verificar`), el catálogo baja de **39 a 33 skills** sin perder ni una sola capacidad.
+2. **Solapamiento parcial en BD (`support-db` + `diccionario-datos` vs `db-guardian`):** Hoy `db-guardian` ya cubre el 80% de ambos con CLI y Mermaid ER. Conviene usar `db-guardian` siempre como puerta principal y dejar `support-db` / `diccionario-datos` solo para consultas rápidas de ORM o exportación a Word.
+3. **4 Micro-patrones UI (`responsividad`, `mejorar-vista-fija`, `tabla-orden-dinamico`, `resaltar-fila-abierta`):** Son útiles para mantenimiento puntual en repos existentes, pero en proyectos nuevos bajo el flujo SDD ya los absorben `screen-spec-architect` y `screen-builder-sdd`. No deben competir visualmente al mismo nivel que las 17 skills Core.
+4. **2 Skills de nicho GCP (`diagnostico-staging`, `update-main-staging`):** Valiosas solo en proyectos con Google Cloud Platform (Cloud Run / Cloud SQL).
+
+> **Resumen numérico tras ordenar:**  
+> De las **39 skills propias**, realmente solo necesitas dominar **17 skills Core** divididas en **6 dominios**. Las otras 22 son **12 especialistas puntuales**, **4 micro-patrones UI** y **6 atajos de `landing-design-guardian`**.

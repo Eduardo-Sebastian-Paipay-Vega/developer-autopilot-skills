@@ -6,8 +6,55 @@
 ---
 
 ## 📚 Documentación Rápida
+* 🗺️ **[Arquitectura, Flujo Natural por Necesidad y Auditoría Completa de Skills](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**
 * 📖 **[Manual de Uso para el Desarrollador (Guía paso a paso y Cheat Sheet)](docs/MANUAL_DE_USO.md)**
 * ⚙️ **[Guía de Configuración para Agentes (Claude, Cursor, Antigravity, Windsurf, Copilot)](docs/CONFIGURACION_AGENTES.md)**
+
+---
+
+## 🗺️ Flujo Natural de Skills por Necesidad
+
+> De las **39 skills propias** (+ **24 externas oficiales de Cloudflare**), el núcleo operativo son **17 skills Core** organizadas en **6 dominios**. El resto son **12 especialistas**, **4 micro-patrones UI** y **6 atajos** de `landing-design-guardian`.  
+> Ver grafo completo de artefactos y auditoría detallada en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
+
+```mermaid
+flowchart TD
+    START(["🎯 ¿Qué necesitas hacer hoy?"])
+
+    START --> A["🔍 Entender repo ajeno"]
+    START --> B["🚀 Arrancar proyecto"]
+    START --> C["🏛️ Arquitectura, Rutas y BD"]
+    START --> D["🎨 Frontend SDD y UI"]
+    START --> E["🌐 Landing, SEO y Rendimiento"]
+    START --> F["☁️ Cloud, DevOps y Git"]
+    START --> G["📝 Cambios y Documentación"]
+
+    A --> RP["/repo-playbook"] --> IT["/iniciar-toolkit"]
+    B --> IT
+
+    IT -->|"toolkit.config.json"| PM["/crear-plan-maestro"]
+    IT -->|"toolkit.config.json"| DTS["/design-tokens-source"]
+
+    C --> PM --> RA["/routes-architect"]
+    PM --> DBG["/db-guardian"]
+
+    D --> DTS --> SSA["/screen-spec-architect"] --> SDS["/screen-designer-sdd"] --> SBS["/screen-builder-sdd"] --> SSS["/system-state-screens"]
+    RA -->|"routes-map.json"| SSA
+    DBG -->|"DICCIONARIO_BD.md"| SSA
+
+    E --> LDG["/landing-design-guardian"] --> BUS["/busqueda"] --> LPO["/landing-page-optimization-engineering"]
+    RA -->|"routes-map.json"| BUS
+    DTS -->|"design-tokens.json"| LDG
+
+    SBS --> MFA["/mock-free-audit"]
+    MFA -->|"sin mocks"| CHG["/change-governance"]
+
+    F --> CF["/cl-flare → 24 Skills Cloudflare"]
+    F --> GCP["/update-main-staging + /diagnostico-staging"]
+    F --> GIT["/resolver-conflicto-merge"]
+
+    G --> CHG --> ACT["/actualizar-contexto"] --> DOC["/crear-guia-tecnica + /crear-manual-usuario"]
+```
 
 ---
 
@@ -72,7 +119,7 @@ node .developer-autopilot/scripts/install.mjs --target claude-project
 ```bash
 node tests/verify-toolkit.mjs
 ```
-Valida frontmatter de las 26 skills, referencias internas, sintaxis JS/Python, archivos JSON, validadores MDES y `--dry-run` del instalador.
+Valida frontmatter de las 39 skills propias, referencias internas, sintaxis JS/Python, archivos JSON, validadores MDES, CLIs integrados y `--dry-run` del instalador.
 
 ---
 
@@ -110,108 +157,99 @@ Confirma que has asimilado estas reglas antes de comenzar a editar código.
 
 ---
 
-## 🧭 Catálogo Maestro de Skills (39 Skills por Funcionalidad)
+## 🧭 Catálogo Maestro de Skills (39 Propias + 24 Externas = 63 Totales)
 
-Despliega cada pestaña para ver los comandos, propósito y enlace directo a cada funcionalidad:
+Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario), **🔵 Especialistas**, **🟡 Micro-patrones UI** y **🟠 Atajos**:
 
 <details open>
-<summary><b>1. 🚀 Orquestación y Setup (1 skill)</b></summary>
+<summary><b>1. 🚀 Arranque, Reconocimiento y Contexto (2 skills · 2 Core)</b></summary>
 
-| Comando | Descripción |
-| :--- | :--- |
-| **`/iniciar-toolkit`** | Arrancador automático: detecta el stack técnico (framework + librería UI real sin asumir PrimeNG), genera `toolkit.config.json` y sincroniza las demás skills. |
-
-</details>
-
-<details>
-<summary><b>2. 💻 Frontend y Experiencia de Usuario — UI/UX (7 skills)</b></summary>
-
-| Comando | Descripción |
-| :--- | :--- |
-| **`/frontend-standards`** | Estándares de arquitectura frontend, componentes reactivos, validación y manejo de errores; se adapta al framework y librería UI real del proyecto. |
-| **`/frontend-review`** | Auditoría y corrección de componentes: rendimiento, estado reactivo, A11y, formularios y desacoplamiento REST. |
-| **`/enterprise-sidebar`** | Diseña, reorganiza e implementa sidebars empresariales (`260px`/`68px` con Flyout/Drawer móvil, máx. 2 niveles, RBAC recursivo, WCAG 2.2 AA y `Ctrl+B`) heredando el diseño y librería UI del proyecto. |
-| **`/responsividad`** | Adaptación móvil (`<768px`) con preservación pixel-perfect de escritorio y prevención del bug `flex-wrap`. |
-| **`/mejorar-vista-fija`** | Layout Flexbox para tablas con sticky header, filtros anclados y scroll vertical interno sin desbordar la página. |
-| **`/tabla-orden-dinamico`** | Reordenamiento de columnas por usuario, anchos redimensionables y persistencia segura de preferencias. |
-| **`/resaltar-fila-abierta`** | Feedback visual de fila activa al abrir/cerrar diálogos modales para mantener el contexto del usuario. |
+| Comando | Nivel | Descripción |
+| :--- | :---: | :--- |
+| **`/iniciar-toolkit`** | 🟢 Core | Arrancador automático (`autopilot iniciar`): detecta stack técnico real, genera `toolkit.config.json` y sincroniza el ecosistema. |
+| **`/repo-playbook`** | 🟢 Core | **Engineering Repository Playbook** (`autopilot playbook`): reconoce repos ajenos/heredados en modo solo lectura (`F0–F7`) y genera `PROJECT_PLAYBOOK.md`, `AGENTS.md` y `docs/engineering/baseline.json` + ADRs. |
 
 </details>
 
 <details>
-<summary><b>3. 🎬 Identidad Visual, Rutas, SEO, Optimización Landing, Motion & Pantallas (6 skills interoperables)</b></summary>
+<summary><b>2. 🏛️ Arquitectura, Rutas, Base de Datos e Integridad Backend (6 skills · 4 Core + 2 Especialistas)</b></summary>
 
-| Comando | Descripción |
-| :--- | :--- |
-| **`/design-tokens-source`** | **Fuente Única de Identidad Visual:** crea, extrae, sincroniza con landing, edita y audita tokens de marca, neutros, HSL (`shadcn/ui`), tipografía, sidebar y MDES con contraste **WCAG 2.2 AA** real (`tokens-cli.mjs`). |
-| **`/screen-spec-architect`** | **Gestor Frontend SDD (#1):** genera propuestas y especificaciones completas de pantalla (`SCR-XXX`) agrupadas por módulo a partir de `routes-map.json`, `RF`, `CU` y RBAC (`docs/frontend/modulos/<modulo>.md`) listas para desarrollo Frontend-First (`screens-cli.mjs`). |
-| **`/screen-designer-sdd`** | **Gestor Frontend SDD (#2 — UI-STD-001):** diseña cada pantalla en 3 niveles (`00_relacional.md`, `#frontend` → `01_frontend.md`, `#backend`, `#integraciones`) con componentes `CMP-XXX` alineados a la librería UI real (`PrimeReact`/`shadcn`/`PrimeNG`/`MUI`/`Vuetify`), métricas Base-8/WCAG/Nielsen y verificación documental (`screen-designer-cli.mjs`). |
-| **`/screen-builder-sdd`** | **Gestor Frontend SDD (#3 — Constructor Multi-Agente):** programa las pantallas reales Frontend-First a partir de `00_relacional.md` + `01_frontend.md`, respetando `design-tokens.json` (cero hex), la librería UI real, 5 estados UI, WCAG 2.2 AA y adaptadores DTO listos para backend (`screen-builder-cli.mjs`). |
-| **`/routes-architect`** | **Fuente Única de Rutas, Endpoints y Errores:** planea desde RFs/Plan Maestro, extrae del código (Next.js/Angular/Vue + Express/NestJS/FastAPI/Django + WS), genera `CATALOGO_RUTAS.md` con Mermaid y audita ambigüedades OpenAPI, RBAC y rutas de error (`routes-cli.mjs`). |
-| **`/busqueda`** | **Estándar Técnico Integral de SEO & AI Search (GEO):** absorbe `routes-map.json`, `design-tokens.json` y `scope.json` para configurar/auditar metadatos, `canonical`, `robots.txt`, `sitemap.xml`, `JSON-LD`, `manifest.webmanifest`, aislamiento público/privado, madurez `L0–L3`, sonda Soft-404 y puntuación 0–100 (`seo-cli.mjs`). |
-| **`/landing-page-optimization-engineering`** | **Ingeniería de Optimización de Landing Pages (`F0–F10` + `GATE 1`):** presupuestos `strict`/`balanced`/`flexible`, auditoría de activos/imágenes/fuentes/scripts, Árbol KPI, CRO, puente directo con `/busqueda` (SEO), comparativa antes/después y `lighthouserc.json` (`landing-opt-cli.mjs`). |
-| **`/motion-design-engineer`** | **MDES:** Ingeniería de animaciones, ilustraciones vectoriales y escenas (`SVG + CSS + WAAPI`) sin GIF ni Lottie de pago, con niveles M1–M4, tokens `--motion-*`, validadores CLI y accesibilidad. |
-| **`/system-state-screens`** | Genera y cablea las **15 pantallas de estado y error** (Full-page Loader, Skeleton, Empty States ×3, Success, 2.º plano, HTTP `400/401/403/404/429/500/502/503/504`, Offline y Force Update) con rutas, interceptores HTTP, Error Boundaries y puente opcional con MDES. |
+| Comando | Nivel | Descripción |
+| :--- | :---: | :--- |
+| **`/crear-plan-maestro`** | 🟢 Core | Genera el Plan Maestro de Arquitectura y Dominio (Información Primaria): RFs, Casos de Uso, RBAC y delimitaciones Out-of-Scope. |
+| **`/routes-architect`** | 🟢 Core | Fuente única de rutas FE/API/WS y errores (`autopilot rutas`): genera `routes-map.json` + `CATALOGO_RUTAS.md` con Mermaid y audita OpenAPI/RBAC. |
+| **`/db-guardian`** | 🟢 Core | Guardián activo de BD (`autopilot bd`): registra cambios `DB-XXXX`, mantiene `docs/bd/DICCIONARIO_BD.md` con **diagrama ER Mermaid** y audita drift/operaciones destructivas/PII. |
+| **`/mock-free-audit`** | 🟢 Core | Auditoría anti-mock e integración real con backend (`autopilot escanear`, `MK-001`–`MK-015`, CRUD round-trip y Chaos Test). |
+| **`/support-db`** | 🔵 Especialista | Consulta rápida solo-lectura de modelos ORM (`models.py`, entidades), relaciones FK/M2M y enums. |
+| **`/diccionario-datos`** | 🔵 Especialista | Documenta comentarios ORM/PostgreSQL y exporta el diccionario de datos a Markdown y Word (`.docx`). |
 
 </details>
 
 <details>
-<summary><b>4. 🎨 Landing Design Guardian — Diseño Visual y Sitios Públicos (7 skills)</b></summary>
+<summary><b>3. 🎨 Identidad Visual, Frontend SDD y UI/UX (13 skills · 5 Core + 4 Especialistas + 4 Micro-patrones)</b></summary>
 
-| Comando | Descripción |
-| :--- | :--- |
-| **`/landing-uniformizar`** | Orquestador completo de diseño visual: recopila tokens, audita páginas públicas, aplica estilos y verifica. |
-| **`/landing-recopilar`** | Inspección y captura de tokens de diseño computados (colores, tipografía, espaciado) con Playwright. |
-| **`/landing-auditar`** | Clasifica rutas públicas y detecta discrepancias contra el diseño de referencia. |
-| **`/landing-aplicar`** | Aplica la identidad visual exclusivamente a rutas autorizadas respetando la línea base. |
-| **`/landing-verificar`** | Comprobación de regresiones visuales y estados interactivos con evidencias gráficas. |
-| **`/landing-actualizar`** | Versiona y actualiza la fuente de verdad del diseño tras cambios aprobados. |
-| **`/landing-design-guardian`** | Reglas maestras de contención para proteger el sistema privado contra cambios de estilo del landing. |
-
-</details>
-
-<details>
-<summary><b>5. 🗄️ Backend, Bases de Datos e Integridad Anti-Mock (4 skills)</b></summary>
-
-| Comando | Descripción |
-| :--- | :--- |
-| **`/db-guardian`** | **Guardián Activo de BD:** registra automáticamente cada cambio de esquema (`DB-XXXX`), mantiene `docs/bd/DICCIONARIO_BD.md` con **diagrama ER Mermaid** y matriz de relaciones FK, y audita drift, operaciones destructivas (`DROP`/`TRUNCATE`), FKs sin índice y RLS/PII (`db-guardian-cli.mjs`). |
-| **`/mock-free-audit`** | Auditoría anti-mock e implementador/verificador de backend real (`MK-001`–`MK-015`, scanner CLI `scan-mocks.mjs --strict`, CRUD round-trip y Chaos Test con backend apagado). |
-| **`/support-db`** | Inspección viva de modelos ORM (`models.py`, entidades), tipos de datos, relaciones FK/M2M y enums. |
-| **`/diccionario-datos`** | Extrae y documenta tablas y campos directamente desde comentarios del ORM y PostgreSQL a Markdown y Word. |
+| Comando | Nivel | Descripción |
+| :--- | :---: | :--- |
+| **`/design-tokens-source`** | 🟢 Core | Fuente única de identidad visual (`autopilot tokens`): tokens de marca, neutros, HSL, tipografía y contraste **WCAG 2.2 AA**. |
+| **`/screen-spec-architect`** | 🟢 Core | **Gestor Frontend SDD #1** (`autopilot pantallas`): genera especificaciones `SCR-XXX` por módulo desde `routes-map.json`, RF y RBAC. |
+| **`/screen-designer-sdd`** | 🟢 Core | **Gestor Frontend SDD #2** (`autopilot disenar`): diseña cada pantalla en 3 niveles (`00_relacional.md`, `01_frontend.md` UI-STD-001) con subagentes. |
+| **`/screen-builder-sdd`** | 🟢 Core | **Gestor Frontend SDD #3** (`autopilot construir`): construye pantallas reales Frontend-First multi-agente (cero hex, librería UI real, 5 estados, WCAG). |
+| **`/system-state-screens`** | 🟢 Core | Genera y cablea las **15 pantallas de estado y error** (Loader, Skeleton, Empty ×3, HTTP `400–504`, Offline, Force Update). |
+| **`/enterprise-sidebar`** | 🔵 Especialista | Sidebars empresariales (`260px`/`68px`, Flyout/Drawer, RBAC recursivo, WCAG 2.2 AA y `Ctrl+B`). |
+| **`/motion-design-engineer`** | 🔵 Especialista | **MDES:** animaciones e ilustraciones vectoriales (`SVG + CSS + WAAPI`) sin GIF ni Lottie de pago, con tokens `--motion-*` y validadores CLI. |
+| **`/frontend-standards`** | 🔵 Especialista | Estándares de arquitectura frontend, componentes reactivos, validación y manejo de errores. |
+| **`/frontend-review`** | 🔵 Especialista | Auditoría y refactorización puntual de componentes: rendimiento, estado reactivo, A11y y desacoplamiento REST. |
+| **`/responsividad`** | 🟡 Micro-patrón | Adaptación móvil (`<768px`) preservando escritorio pixel-perfect. |
+| **`/mejorar-vista-fija`** | 🟡 Micro-patrón | Layout Flexbox para tablas con sticky header, filtros anclados y scroll vertical interno. |
+| **`/tabla-orden-dinamico`** | 🟡 Micro-patrón | Reordenamiento de columnas, anchos redimensionables y persistencia de preferencias. |
+| **`/resaltar-fila-abierta`** | 🟡 Micro-patrón | Feedback visual de fila activa al abrir/cerrar diálogos modales en tablas densas. |
 
 </details>
 
 <details>
-<summary><b>6. 📝 Documentación Viva, Arquitectura y Gobierno de Cambios (6 skills)</b></summary>
+<summary><b>4. 🌐 Sitio Público, Landing, SEO y Rendimiento (9 skills · 3 Core + 6 Atajos)</b></summary>
 
-| Comando | Descripción |
-| :--- | :--- |
-| **`/repo-playbook`** | **Engineering Repository Playbook (Vibe Coding Seguro):** reconoce repos ajenos/heredados en modo solo lectura (`F0–F7`) y genera `PROJECT_PLAYBOOK.md` (20 bloques + `CONFIRMADO`/`INFERIDO`), `AGENTS.md` (zonas protegidas + contrato de modificación) y `docs/engineering/baseline.json` + ADRs (`playbook-cli.mjs`). |
-| :--- | :--- |
-| **`/change-governance`** | **SIGCS (Regla obligatoria en cambios C2–C4):** registro trazable `CHG-XXXX` en 15 dimensiones, métricas reales (`change-registry.mjs`), `CHANGELOG_INTERNO.md`, ramas/commits `tipo(CHG-XXXX)` y plantilla de PR. |
-| **`/crear-plan-maestro`** | Genera el Plan Maestro de Arquitectura y Dominio (Información Primaria): RFs, Casos de Uso, delimitaciones Out-of-Scope y auditoría E2E. |
-| **`/actualizar-contexto`** | Analiza `git diff` al final de la sesión y actualiza la arquitectura viva (`docs/arquitectura`) sin perder historial. |
-| **`/crear-guia-tecnica`** | Genera especificaciones técnicas de módulos para soporte y desarrollo con diagramas de flujo Mermaid. |
-| **`/crear-manual-usuario`** | Redacta manuales en lenguaje de usuario final y los convierte a Word (`.docx`) mediante conversor integrado. |
-
-</details>
-
-<details>
-<summary><b>7. ⚙️ Git, DevOps, Cloudflare y Reportes de Avance (5 skills)</b></summary>
-
-| Comando | Descripción |
-| :--- | :--- |
-| **`/cl-flare`** | **Orquestador Multi-Agente Cloudflare (`#crear`, `#subida`, `#actualización`):** coordina las 22 skills oficiales de Cloudflare con 5 subagentes de evaluación (`SELECCIONADA/DESCARTADA`), Integrador, Plan Maestro, Ejecutores, Verificador y CLI `cl-flare-cli.mjs`. |
-| **`/resolver-conflicto-merge`** | Resolución determinista de conflictos Git en CLI con verificación de hunks, grep de imports y tests. |
-| **`/reporte-semanal-resumen`** | Extrae tus commits de Git de la semana y redacta el informe de avance en lenguaje de gerencia. |
-| **`/diagnostico-staging`** | Diagnóstico en Google Cloud Platform: Cloud Run, Cloud SQL, sincronización de Jobs de migración y logs. |
-| **`/update-main-staging`** | Pipeline completo de despliegue: validación local, commits convencionales, Cloud Build, migraciones y smoke tests. |
+| Comando | Nivel | Descripción |
+| :--- | :---: | :--- |
+| **`/landing-design-guardian`** | 🟢 Core | Extrae la identidad visual del landing público y aísla el sistema privado contra cambios accidentales de estilo. |
+| **`/busqueda`** | 🟢 Core | Estándar integral de **SEO & AI Search (GEO/AEO)** (`autopilot busqueda`): `sitemap.xml`, `robots.txt`, `JSON-LD`, Soft-404 y score 0–100. |
+| **`/landing-page-optimization-engineering`** | 🟢 Core | Optimización integral de Landing Pages (`autopilot optimizar`, `F0–F10`): presupuestos CWV, activos, CRO y `lighthouserc.json`. |
+| **`/landing-uniformizar`** | 🟠 Atajo | Wrapper de flujo completo de `landing-design-guardian`. |
+| **`/landing-recopilar`** | 🟠 Atajo | Wrapper de captura de tokens computados del landing con Playwright. |
+| **`/landing-auditar`** | 🟠 Atajo | Wrapper de auditoría de divergencias en rutas públicas. |
+| **`/landing-aplicar`** | 🟠 Atajo | Wrapper de aplicación de estilos en rutas públicas autorizadas. |
+| **`/landing-verificar`** | 🟠 Atajo | Wrapper de verificación de regresiones visuales. |
+| **`/landing-actualizar`** | 🟠 Atajo | Wrapper de versionado del diseño de referencia tras cambios aprobados. |
 
 </details>
 
 <details>
-<summary><b>8. ☁️ Skills Externas Oficiales — Read-Only (Cloudflare · 22 skills)</b></summary>
+<summary><b>5. 📝 Documentación Viva y Gobierno de Cambios (4 skills · 2 Core + 2 Especialistas)</b></summary>
+
+| Comando | Nivel | Descripción |
+| :--- | :---: | :--- |
+| **`/change-governance`** | 🟢 Core | **SIGCS** (`autopilot cambio`): registro trazable `CHG-XXXX` en 15 dimensiones, métricas reales, `CHANGELOG_INTERNO.md` y commits convencionales. |
+| **`/actualizar-contexto`** | 🟢 Core | Analiza `git diff` al final de la sesión y actualiza `docs/arquitectura` sin perder historial. |
+| **`/crear-guia-tecnica`** | 🔵 Especialista | Genera especificaciones técnicas de módulos para desarrollo y soporte con diagramas Mermaid. |
+| **`/crear-manual-usuario`** | 🔵 Especialista | Redacta manuales en lenguaje no técnico para usuario final y exporta a Word (`.docx`). |
+
+</details>
+
+<details>
+<summary><b>6. ⚙️ Git, DevOps, Cloud y Reportes (5 skills · 1 Core + 4 Especialistas)</b></summary>
+
+| Comando | Nivel | Descripción |
+| :--- | :---: | :--- |
+| **`/cl-flare`** | 🟢 Core | **Orquestador Multi-Agente Cloudflare** (`autopilot cf`, `#crear`, `#subida`, `#actualización`): coordina las 24 skills oficiales de Cloudflare con 5 subagentes de evaluación. |
+| **`/resolver-conflicto-merge`** | 🔵 Especialista | Resolución determinista de conflictos Git en CLI con verificación de hunks, grep de imports y tests. |
+| **`/reporte-semanal-resumen`** | 🔵 Especialista | Extrae commits de Git de la semana y redacta el informe ejecutivo de avance en lenguaje de gerencia. |
+| **`/diagnostico-staging`** | 🔵 Especialista | Diagnóstico en Google Cloud Platform: Cloud Run, Cloud SQL, sincronización de Jobs de migración y logs. |
+| **`/update-main-staging`** | 🔵 Especialista | Pipeline completo de despliegue en GCP: validación local, Cloud Build, migraciones y smoke tests. |
+
+</details>
+
+<details>
+<summary><b>7. ☁️ Skills Externas Oficiales — Read-Only (Cloudflare · 24 skills)</b></summary>
 
 Integradas como **submódulo oficial inmutable** en `external/cloudflare-skills` (fuente: [`cloudflare/skills`](https://github.com/cloudflare/skills), solo lectura — nadie las modifica manualmente).
 
@@ -228,7 +266,7 @@ Integradas como **submódulo oficial inmutable** en `external/cloudflare-skills`
   node scripts/install.mjs --target claude-project --include-external
   ```
 
-Incluye las 22 skills oficiales de Cloudflare: `cloudflare`, `workers-best-practices`, `workers-development`, `workers-profiling`, `agents-sdk`, `durable-objects`, `wrangler`, `web-perf`, `cloudflare-one`, `cloudflare-one-migrations`, `turnstile-spin`, `nextjs-on-cloudflare`, `frameworks-on-cloudflare`, `cloudflare-app-bootstrap`, `cloudflare-email-service`, `gateway-workers`, `cf-cli`, `basin`, `k2`, `sandbox-stable`, `sandbox-next` y `sandbox-migrate-to-next`.
+Incluye las **24 skills oficiales de Cloudflare**: `agents-sdk`, `artifacts`, `basin`, `cf-cli`, `cloudflare`, `cloudflare-app-bootstrap`, `cloudflare-email-service`, `cloudflare-one`, `cloudflare-one-migrations`, `durable-objects`, `flagship`, `frameworks-on-cloudflare`, `gateway-workers`, `k2`, `nextjs-on-cloudflare`, `sandbox-migrate-to-next`, `sandbox-next`, `sandbox-stable`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `workers-development`, `workers-profiling` y `wrangler`.
 
 </details>
 

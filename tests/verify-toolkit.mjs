@@ -713,6 +713,50 @@ try {
     && pbMd.includes('CONFIRMADO'));
   check('Integración playbook-cli.mjs: verify --strict aprueba documentación limpia sin secretos',
     pbVerify.errors.length === 0);
+
+  // 7.17 Prueba real de pt/scripts/pt-cli.mjs (context + templates + verify --strict anti-alucinación)
+  const ptDir = path.join(tmpRoot, 'pt-test-app');
+  fs.mkdirSync(path.join(ptDir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(ptDir, 'package.json'), '{"name":"demo-brownfield"}\n', 'utf8');
+
+  const ptScript = path.join(SKILLS_DIR, 'pt', 'scripts', 'pt-cli.mjs');
+  const ptCtx = JSON.parse(execFileSync(process.execPath, [ptScript, 'context', '--dir', ptDir, '--json'], { encoding: 'utf8' }));
+  const ptTpls = JSON.parse(execFileSync(process.execPath, [ptScript, 'templates', '--json'], { encoding: 'utf8' }));
+
+  const validPromptFile = path.join(ptDir, 'prompt-ok.md');
+  fs.writeFileSync(validPromptFile, [
+    'ROLE: Senior Fullstack Architect',
+    'OBJECTIVE: Implementar módulo de reportes reales',
+    'CONTEXT: Brownfield CONFIRMADO',
+    'SCOPE: Solo módulo reportes',
+    'CONSTRAINTS: Cero mocks',
+    'ARCHITECTURE: Usar `/repo-playbook` y `/db-guardian`',
+    'WORKFLOW: Explore -> Plan -> Code -> Verify -> Commit',
+    'TOOLS: autopilot playbook, autopilot bd',
+    'EVIDENCE: Salida de tests',
+    'VALIDATION: npm test',
+    'ACCEPTANCE: 100% tests verdes',
+    'DELIVERABLES: Código y pruebas',
+  ].join('\n'), 'utf8');
+  const ptVerifyOk = JSON.parse(execFileSync(process.execPath, [ptScript, 'verify', validPromptFile, '--strict', '--json'], { encoding: 'utf8' }));
+
+  const badPromptFile = path.join(ptDir, 'prompt-bad.md');
+  fs.writeFileSync(badPromptFile, 'ROLE: Dev\nARCHITECTURE: Usar `/skill-alucinada-fake`\n', 'utf8');
+  let ptBlockedBad = false;
+  try {
+    execFileSync(process.execPath, [ptScript, 'verify', badPromptFile, '--strict'], { stdio: 'pipe' });
+  } catch {
+    ptBlockedBad = true;
+  }
+
+  check('Integración pt-cli.mjs: context detecta brownfield + catálogo real y templates expone spec-kit y openspec',
+    ptCtx.project.repoMode === 'brownfield'
+    && ptCtx.project.recommendedTemplateSource === 'openspec'
+    && ptCtx.toolkit.ownSkillsCount >= 40
+    && ptTpls.some((t) => t.id === 'spec-kit' && t.available && t.files.length > 0)
+    && ptTpls.some((t) => t.id === 'openspec' && t.available && t.files.length > 0));
+  check('Integración pt-cli.mjs: verify --strict aprueba 12 parámetros válidos y bloquea skills inventadas',
+    ptVerifyOk.passed === true && ptVerifyOk.paramsFound === 12 && ptBlockedBad === true);
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

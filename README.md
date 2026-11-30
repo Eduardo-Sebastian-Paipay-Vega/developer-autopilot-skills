@@ -4,7 +4,7 @@
 
 <h1 align="center">🚀 Developer Autopilot Skills — Enterprise & Fullstack AI Toolkit</h1>
 
-> **Kit integral de 39 skills de ingeniería de software, diseño visual, motion engineering, gobierno de cambios y DevOps para agentes de IA (Claude Code, Cursor, Antigravity, Gemini CLI, Windsurf).**  
+> **Kit integral de 40 skills de ingeniería de software, diseño visual, motion engineering, gobierno de cambios y DevOps para agentes de IA (Claude Code, Cursor, Antigravity, Gemini CLI, Windsurf).**  
 > Diseñado para que cualquier desarrollador pueda llegar a cualquier proyecto, empresa o cliente y disponer de un copiloto con estándares de clase mundial sin fricción ni configuraciones manuales.
 
 ---
@@ -18,20 +18,22 @@
 
 ## 🗺️ Flujo Natural de Skills por Necesidad
 
-> De las **39 skills propias** (+ **24 externas oficiales de Cloudflare**), el núcleo operativo son **17 skills Core** organizadas en **6 dominios**. El resto son **12 especialistas**, **4 micro-patrones UI** y **6 atajos** de `landing-design-guardian`.  
+> De las **40 skills propias** (+ **24 externas oficiales de Cloudflare** y **2 librerías SDD read-only**: `spec-kit` + `openspec`), el núcleo operativo son **18 skills Core** organizadas en **6 dominios**. El resto son **12 especialistas**, **4 micro-patrones UI** y **6 atajos** de `landing-design-guardian`.  
 > Ver grafo completo de artefactos y auditoría detallada en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
 
 ```mermaid
 flowchart TD
     START(["🎯 ¿Qué necesitas hacer hoy?"])
+    PT["⚡ /pt (Traductor Táctico)<br/>#ejecutar | #plan (Spec Kit/OpenSpec) | #skill | #prompt"]
 
-    START --> A["🔍 Entender repo ajeno"]
-    START --> B["🚀 Arrancar proyecto"]
-    START --> C["🏛️ Arquitectura, Rutas y BD"]
-    START --> D["🎨 Frontend SDD y UI"]
-    START --> E["🌐 Landing, SEO y Rendimiento"]
-    START --> F["☁️ Cloud, DevOps y Git"]
-    START --> G["📝 Cambios y Documentación"]
+    START -->|"Entrada rápida en lenguaje natural"| PT
+    PT --> A["🔍 Entender repo ajeno"]
+    PT --> B["🚀 Arrancar proyecto"]
+    PT --> C["🏛️ Arquitectura, Rutas y BD"]
+    PT --> D["🎨 Frontend SDD y UI"]
+    PT --> E["🌐 Landing, SEO y Rendimiento"]
+    PT --> F["☁️ Cloud, DevOps y Git"]
+    PT --> G["📝 Cambios y Documentación"]
 
     A --> RP["/repo-playbook"] --> IT["/iniciar-toolkit"]
     B --> IT
@@ -123,7 +125,7 @@ node .developer-autopilot/scripts/install.mjs --target claude-project
 ```bash
 node tests/verify-toolkit.mjs
 ```
-Valida frontmatter de las 39 skills propias, referencias internas, sintaxis JS/Python, archivos JSON, validadores MDES, CLIs integrados y `--dry-run` del instalador.
+Valida frontmatter de las 40 skills propias, referencias internas, sintaxis JS/Python, archivos JSON, validadores MDES, CLIs integrados y `--dry-run` del instalador.
 
 ---
 
@@ -161,15 +163,16 @@ Confirma que has asimilado estas reglas antes de comenzar a editar código.
 
 ---
 
-## 🧭 Catálogo Maestro de Skills (39 Propias + 24 Externas = 63 Totales)
+## 🧭 Catálogo Maestro de Skills (40 Propias + 24 Externas = 64 Totales)
 
 Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario), **🔵 Especialistas**, **🟡 Micro-patrones UI** y **🟠 Atajos**:
 
 <details open>
-<summary><b>1. 🚀 Arranque, Reconocimiento y Contexto (2 skills · 2 Core)</b></summary>
+<summary><b>1. 🚀 Arranque, Enrutamiento Táctico y Contexto (3 skills · 3 Core)</b></summary>
 
 | Comando | Nivel | Descripción |
 | :--- | :---: | :--- |
+| **`/pt`** | 🟢 Core | **Traductor Táctico y Router de Skills** (`autopilot pt`): convierte lenguaje natural en prompts de 12 parámetros (`#prompt`/`#ejecutar`), planes SDD rápidos con `external/spec-kit` (Greenfield) o `external/openspec` (Brownfield) (`#plan`), o nuevas skills anti-solapamiento (`#skill`) sin alucinar. |
 | **`/iniciar-toolkit`** | 🟢 Core | Arrancador automático (`autopilot iniciar`): detecta stack técnico real, genera `toolkit.config.json` y sincroniza el ecosistema. |
 | **`/repo-playbook`** | 🟢 Core | **Engineering Repository Playbook** (`autopilot playbook`): reconoce repos ajenos/heredados en modo solo lectura (`F0–F7`) y genera `PROJECT_PLAYBOOK.md`, `AGENTS.md` y `docs/engineering/baseline.json` + ADRs. |
 
@@ -253,9 +256,14 @@ Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario)
 </details>
 
 <details>
-<summary><b>7. ☁️ Skills Externas Oficiales — Read-Only (Cloudflare · 24 skills)</b></summary>
+<summary><b>7. ☁️ Fuentes Externas Oficiales — Read-Only (Cloudflare · 24 skills + Spec Kit & OpenSpec · 2 librerías SDD)</b></summary>
 
-Integradas como **submódulo oficial inmutable** en `external/cloudflare-skills` (fuente: [`cloudflare/skills`](https://github.com/cloudflare/skills), solo lectura — nadie las modifica manualmente).
+Integradas como **submódulos oficiales inmutables** en `external/` (solo lectura — nadie las modifica manualmente):
+
+* **Skills instalables (`kind: "skills"`):** `external/cloudflare-skills` ([`cloudflare/skills`](https://github.com/cloudflare/skills), **24 skills**).
+* **Plantillas SDD de referencia (`kind: "templates"`, consumidas por `/pt` sin inflar el menú de skills):**
+  * `external/spec-kit` ([`github/spec-kit`](https://github.com/github/spec-kit)) — plantillas SDD Greenfield (`constitution`, `spec`, `plan`, `tasks`, `checklist`).
+  * `external/openspec` ([`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec)) — plantillas SDD Brownfield (`proposal`, `spec` delta, `design`, `tasks`).
 
 * **Comprobar si hay nueva versión oficial (sin modificar nada):**
   ```bash

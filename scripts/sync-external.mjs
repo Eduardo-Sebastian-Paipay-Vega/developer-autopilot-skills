@@ -36,6 +36,22 @@ function countSkills(dir) {
     .length;
 }
 
+function countTemplateFiles(dir) {
+  if (!fs.existsSync(dir)) return 0;
+  let total = 0;
+  const stack = [dir];
+  while (stack.length) {
+    const cur = stack.pop();
+    for (const e of fs.readdirSync(cur, { withFileTypes: true })) {
+      if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+      const full = path.join(cur, e.name);
+      if (e.isDirectory()) stack.push(full);
+      else if (/\.(md|mdc|json|ya?ml)$/i.test(e.name)) total++;
+    }
+  }
+  return total;
+}
+
 function main() {
   if (!fs.existsSync(SOURCES_FILE)) {
     console.error(`❌ No existe ${SOURCES_FILE}`);
@@ -64,9 +80,13 @@ function main() {
     const initialized = fs.existsSync(path.join(absPath, '.git'));
     let localSha = initialized ? git(absPath, ['rev-parse', 'HEAD']) : (src.lastCommit || '');
 
+    const kind = src.kind || 'skills';
     if (CHECK_ONLY) {
       if (localSha === remoteSha) {
-        console.log(`  ✅ Al día. Última versión oficial: ${remoteSha.slice(0, 10)} (${src.lastCommitDate || 'sin fecha'}, ${src.skillCount || 0} skills).`);
+        const metricLabel = kind === 'templates'
+          ? `${src.templateCount || 0} plantillas`
+          : `${src.skillCount || 0} skills`;
+        console.log(`  ✅ Al día. Última versión oficial: ${remoteSha.slice(0, 10)} (${src.lastCommitDate || 'sin fecha'}, ${metricLabel}).`);
       } else {
         console.log(`  ⚠️  Actualización disponible!`);
         console.log(`      Versión local:   ${localSha.slice(0, 10)} (${src.lastCommitDate || 'desconocida'})`);
@@ -102,7 +122,8 @@ function main() {
     git(REPO_ROOT, ['submodule', 'update', '--remote', '--merge', src.path]);
     const newSha = git(absPath, ['rev-parse', 'HEAD']);
     const newDate = git(absPath, ['log', '-1', '--format=%ci']);
-    const skillCount = countSkills(path.join(absPath, src.skillsSubdir || 'skills'));
+    const skillCount = kind === 'skills' ? countSkills(path.join(absPath, src.skillsSubdir || 'skills')) : 0;
+    const templateCount = kind === 'templates' ? countTemplateFiles(path.join(absPath, src.templatesSubdir || '')) : 0;
 
     if (prevSha !== newSha) {
       anyUpdate = true;
@@ -110,11 +131,13 @@ function main() {
     } else {
       console.log(`  ✅ Ya está en la última versión oficial.`);
     }
-    console.log(`  📌 Última versión oficial: ${newSha.slice(0, 10)} · Fecha: ${newDate} · Skills: ${skillCount}`);
+    const metricSummary = kind === 'templates' ? `Plantillas: ${templateCount}` : `Skills: ${skillCount}`;
+    console.log(`  📌 Última versión oficial: ${newSha.slice(0, 10)} · Fecha: ${newDate} · ${metricSummary}`);
 
     src.lastCommit = newSha;
     src.lastCommitDate = newDate;
-    src.skillCount = skillCount;
+    if (kind === 'templates') src.templateCount = templateCount;
+    else src.skillCount = skillCount;
   }
 
   if (!CHECK_ONLY && !anyError) {

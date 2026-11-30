@@ -82,6 +82,7 @@ function listSkills(includeExternal) {
   if (includeExternal && fs.existsSync(EXTERNAL_SOURCES_FILE)) {
     const manifest = JSON.parse(fs.readFileSync(EXTERNAL_SOURCES_FILE, 'utf8'));
     for (const src of manifest.sources || []) {
+      if ((src.kind || 'skills') !== 'skills') continue;
       const extDir = path.join(REPO_ROOT, src.path, src.skillsSubdir || 'skills');
       const extSkills = listSkillsIn(extDir, src.id);
       for (const s of extSkills) {

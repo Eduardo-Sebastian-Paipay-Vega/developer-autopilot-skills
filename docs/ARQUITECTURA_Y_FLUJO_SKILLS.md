@@ -1,6 +1,6 @@
 # 🗺️ Arquitectura, Flujo Natural y Auditoría Completa de Skills
 
-> **Inventario auditado:** **39 skills propias** (`.claude/skills/`) + **24 skills externas oficiales de Cloudflare** (`external/cloudflare-skills/`, read-only) = **63 skills totales**.  
+> **Inventario auditado:** **40 skills propias** (`.claude/skills/`) + **24 skills externas oficiales de Cloudflare** (`external/cloudflare-skills/`, read-only) = **64 skills instalables** + **2 librerías SDD de plantillas read-only** (`external/spec-kit` y `external/openspec`, consumidas por `/pt`).  
 > **Objetivo:** Ordenar el ecosistema por **necesidad real**, transparentar qué skills alimentan a qué otras skills (grafo de artefactos), y separar con honestidad qué es **Core**, qué es **Especialista**, qué es **Micro-patrón UI** y qué son **Atajos/Wrappers candidatos a consolidar**.
 
 ---
@@ -150,7 +150,7 @@ Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39
 
 | Nivel | Significado | Cantidad |
 | :--- | :--- | :---: |
-| **🟢 Core (Motor Principal)** | Tiene CLI propio o gobierna un flujo completo con artefactos compartidos. Es lo que usas en el día a día. | **17** |
+| **🟢 Core (Motor Principal)** | Tiene CLI propio o gobierna un flujo completo con artefactos compartidos. Es lo que usas en el día a día. | **18** |
 | **🔵 Especialista** | Resuelve una necesidad específica y clara sin solaparse con el flujo principal (ej. sidebar, motion, GCP, Git, manuales). | **12** |
 | **🟡 Micro-patrón UI** | Receta puntual de UI/Tablas (sin CLI). La consumen `screen-builder-sdd` y `frontend-standards`, o se invoca en mantenimiento puntual. | **4** |
 | **🟠 Atajo / Wrapper** | Wrapper ligero (15–32 líneas) que invoca una fase de `landing-design-guardian`. Candidato a consolidar si quieres menos ruido. | **6** |
@@ -160,10 +160,11 @@ Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39
 
 ## 4. 🔎 Auditoría Completa de las 39 Skills Propias
 
-### Dominio 1 · Arranque, Reconocimiento y Contexto (2 skills)
+### Dominio 1 · Arranque, Enrutamiento Táctico y Contexto (3 skills)
 
 | Skill | Nivel | CLI Global | Interconexiones | Diagnóstico de Auditoría |
 | :--- | :---: | :--- | :--- | :--- |
+| **`pt`** | 🟢 Core | `autopilot pt` | Lee el contexto real + catálogo de las 64 skills y las plantillas read-only de `external/spec-kit` (Greenfield) y `external/openspec` (Brownfield) | **Esencial.** Capa rápida de entrada (`#ejecutar`, `#plan`, `#skill`, `#prompt`) que evita alucinaciones y solapamientos. |
 | **`iniciar-toolkit`** | 🟢 Core | `autopilot iniciar` | Alimenta a todo el toolkit vía `toolkit.config.json` | **Esencial.** Puerta de entrada para proyectos propios/nuevos. |
 | **`repo-playbook`** | 🟢 Core | `autopilot playbook` | Conecta con `iniciar-toolkit`, `routes-architect`, `db-guardian`, `design-tokens-source`, `busqueda`, `change-governance` | **Esencial.** Puerta de entrada para repos ajenos/heredados (Vibe Coding seguro). |
 

@@ -1,8 +1,9 @@
 {
-  "description": "Registro de repositorios externos oficiales de Agent Skills integrados como submódulos read-only. Nunca editar archivos dentro de external/ a mano; usar `node scripts/sync-external.mjs`.",
+  "description": "Registro de repositorios externos oficiales integrados como submódulos read-only (skills instalables o plantillas SDD de referencia). Nunca editar archivos dentro de external/ a mano; usar `node scripts/sync-external.mjs`.",
   "sources": [
     {
       "id": "cloudflare-skills",
+      "kind": "skills",
       "name": "Cloudflare Official Agent Skills",
       "repo": "https://github.com/cloudflare/skills.git",
       "path": "external/cloudflare-skills",
@@ -11,6 +12,30 @@
       "lastCommit": "ff191de7d903788eceaf516a514ae7d3b56b924a",
       "lastCommitDate": "2026-11-24 09:10:12 -0800",
       "skillCount": 24
+    },
+    {
+      "id": "spec-kit",
+      "kind": "templates",
+      "name": "GitHub Spec Kit (SDD Greenfield Templates)",
+      "repo": "https://github.com/github/spec-kit.git",
+      "path": "external/spec-kit",
+      "templatesSubdir": "templates",
+      "readOnly": true,
+      "lastCommit": "f2010547121b3351e4923fe467205079e4593a32",
+      "lastCommitDate": "2026-11-25 13:16:57 -0600",
+      "templateCount": 15
+    },
+    {
+      "id": "openspec",
+      "kind": "templates",
+      "name": "Fission-AI OpenSpec (SDD Brownfield Change Templates)",
+      "repo": "https://github.com/Fission-AI/OpenSpec.git",
+      "path": "external/openspec",
+      "templatesSubdir": "schemas/spec-driven",
+      "readOnly": true,
+      "lastCommit": "bf31e0b5d18a225809daff8c65d2f081d5178c97",
+      "lastCommitDate": "2026-11-29 07:04:02 +0000",
+      "templateCount": 5
     }
   ]
 }

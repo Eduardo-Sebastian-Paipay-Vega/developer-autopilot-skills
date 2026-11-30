@@ -161,7 +161,8 @@ function printHelp() {
   console.log('  autopilot disenar           (sdd-ui)      Diseñador UI por pantalla: generar|verificar (00_relacional + 01_frontend UI-STD-001)');
   console.log('  autopilot construir         (build-ui)    Constructor Frontend-First: estado|verificar|marcar (cero hex, librería UI, UI_READY)');
   console.log('  autopilot playbook          (reconocer)   Playbook de repo ajeno: escanear|iniciar|verificar (PROJECT_PLAYBOOK + AGENTS + baseline)');
-  console.log('  autopilot externas          (external)    Comprueba/actualiza skills externas read-only (Cloudflare) [--check]');
+  console.log('  autopilot pt                (prompt)      Traductor táctico /pt: contexto|plantillas|verificar (12 parámetros + Spec Kit/OpenSpec)');
+  console.log('  autopilot externas          (external)    Comprueba/actualiza externas read-only (Cloudflare + Spec Kit + OpenSpec) [--check]');
   console.log('  autopilot nueva-skill       (new-skill)   Crea nueva skill validada en la fuente única');
   console.log('  autopilot verificar         (verify)      Ejecuta la suite completa de verificación');
 }
@@ -230,6 +231,10 @@ function main() {
     const hasDir = rest.includes('--dir');
     const pbArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
     runNode('.claude/skills/repo-playbook/scripts/playbook-cli.mjs', pbArgs, CALLER_CWD);
+  } else if (cmd === 'pt' || cmd === 'prompt' || cmd === 'tactico') {
+    const hasDir = rest.includes('--dir');
+    const ptArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
+    runNode('.claude/skills/pt/scripts/pt-cli.mjs', ptArgs, CALLER_CWD);
   } else if (cmd === 'external' || cmd === 'externas') {
     runNode('scripts/sync-external.mjs', rest);
   } else if (cmd === 'new-skill' || cmd === 'nueva-skill') {

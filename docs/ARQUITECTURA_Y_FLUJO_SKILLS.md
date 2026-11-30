@@ -167,37 +167,43 @@ flowchart LR
 
 ---
 
-## 2. 🧭 Flujo Natural por Necesidad (Vista Unificada)
+## 2. 🧭 Flujo Natural por Necesidad (Vista Unificada Completa)
 
-Esta gráfica muestra el recorrido natural desde que abres un repositorio hasta que despliegas y documentas el cierre:
+Esta gráfica muestra el recorrido natural completo con las **21 skills Core** desde que abres un repositorio hasta que despliegas y documentas el cierre:
 
 ```mermaid
 flowchart TD
     START(["🎯 Inicio: ¿Qué necesitas hacer?"])
+    PT["⚡ /pt (autopilot pt)<br/>#ejecutar | #plan (Spec Kit/OpenSpec) | #skill | #prompt"]
 
-    START --> N1["🔍 Entender repo ajeno / heredado"]
-    START --> N2["🚀 Arrancar / configurar proyecto"]
-    START --> N3["🏛️ Definir arquitectura, rutas y BD"]
-    START --> N4["🎨 Diseñar y construir Frontend SDD"]
-    START --> N5["🌐 Optimizar Landing, SEO y Rendimiento"]
-    START --> N6["☁️ Desplegar / DevOps / Git"]
-    START --> N7["📝 Gobernar cambios y documentar cierre"]
+    START --> PT
+    PT --> N1["🔍 Entender repo ajeno / heredado"]
+    PT --> N2["🚀 Arrancar / configurar proyecto"]
+    PT --> N3["🏛️ Arquitectura, Backend, BD, AppSec y QA"]
+    PT --> N4["🎨 Diseñar y construir Frontend SDD"]
+    PT --> N5["🌐 Optimizar Landing, SEO y Rendimiento"]
+    PT --> N6["☁️ Desplegar / DevOps / Git"]
+    PT --> N7["📝 Gobernar cambios y documentar cierre"]
 
-    subgraph D1["1. Arranque y Contexto"]
+    subgraph D1["1. Arranque, Enrutamiento y Contexto"]
         RP["/repo-playbook<br/>(autopilot playbook)"]
         IT["/iniciar-toolkit<br/>(autopilot iniciar)"]
         RP -->|"PROJECT_PLAYBOOK.md + AGENTS.md"| IT
     end
 
-    subgraph D2["2. Arquitectura, Rutas y Datos"]
+    subgraph D2["2. Arquitectura, Backend, BD, AppSec y QA"]
         PM["/crear-plan-maestro"]
         RA["/routes-architect<br/>(autopilot rutas)"]
         DBG["/db-guardian<br/>(autopilot bd)"]
+        BA["/backend-architect<br/>(autopilot backend)"]
+        SEC["/appsec-engineering<br/>(autopilot seguridad)"]
+        EQA["/engineering-qa<br/>(autopilot qa)"]
         MFA["/mock-free-audit<br/>(autopilot escanear)"]
         PM -->|"RF, CU, RBAC"| RA
         PM -->|"Entidades"| DBG
-        RA -->|"routes-map.json"| MFA
-        DBG -->|"DICCIONARIO_BD.md"| MFA
+        RA -->|"routes-map.json"| BA
+        DBG -->|"DICCIONARIO_BD.md"| BA
+        BA --> SEC --> EQA --> MFA
     end
 
     subgraph D3["3. Identidad Visual y Frontend SDD"]
@@ -251,33 +257,43 @@ flowchart TD
     RA -->|"routes-map.json"| SSA
     RA -->|"routes-map.json"| BUS
     DTS -->|"design-tokens.json"| LDG
-    SBS -->|"código UI real"| MFA
+    SBS -->|"código UI real"| SEC
     MFA -->|"verificado sin mocks"| CHG
 ```
 
 ---
 
-## 2. 🔗 Grafo de Interconexiones (Skills que usan otras Skills)
+## 3. 🔗 Grafo de Interconexiones (Skills que usan otras Skills)
 
 El toolkit no es una lista aislada de prompts: las skills **Core** se pasan **artefactos JSON/Markdown verificables** entre sí:
 
 ```mermaid
 flowchart LR
-    IT["/iniciar-toolkit"] -->|toolkit.config.json| PM["/crear-plan-maestro"]
-    IT -->|toolkit.config.json| DTS["/design-tokens-source"]
+    PT["/pt"] -->|contexto real + 12 params| IT["/iniciar-toolkit"]
+    PT -->|Greenfield SDD| SK["external/spec-kit"]
+    PT -->|Brownfield SDD| OS["external/openspec"]
     RP["/repo-playbook"] -->|PROJECT_PLAYBOOK.md| IT
     RP -.->|referencia| RA["/routes-architect"]
     RP -.->|referencia| DBG["/db-guardian"]
 
+    IT -->|toolkit.config.json| PM["/crear-plan-maestro"]
+    IT -->|toolkit.config.json| DTS["/design-tokens-source"]
+
     PM -->|plan-maestro.md| RA
+    RA -->|routes-map.json| BA["/backend-architect"]
     RA -->|routes-map.json| SSA["/screen-spec-architect"]
     RA -->|routes-map.json| SSS["/system-state-screens"]
     RA -->|routes-map.json| BUS["/busqueda"]
     RA -->|routes-map.json| LDG["/landing-design-guardian"]
 
+    DBG -->|DICCIONARIO_BD.md| BA
     DBG -->|DICCIONARIO_BD.md| SSA
     SDB["/support-db"] -.->|consulta ORM| DBG
     DD["/diccionario-datos"] -.->|doc ORM/Word| DBG
+
+    BA -->|BACKEND_ARCHITECTURE.md| SEC["/appsec-engineering"]
+    SEC -->|APPSEC_BASELINE.md| EQA["/engineering-qa"]
+    EQA -->|QA_STRATEGY.md| MFA["/mock-free-audit"]
 
     DTS -->|design-tokens.json| SSA
     DTS -->|design-tokens.json| ES["/enterprise-sidebar"]
@@ -292,7 +308,7 @@ flowchart LR
     MDES -.->|animaciones SVG/CSS| SSS
     MP["Micro-patrones UI<br/>(responsividad, vista-fija,<br/>orden-dinamico, resaltar-fila)"] -.->|recetas puntuales| SBS
 
-    SBS -->|UI + DTOs| MFA["/mock-free-audit"]
+    SBS -->|UI + DTOs| SEC
     MFA -->|auditoría real| CHG["/change-governance"]
     CHG -->|CHG-XXXX| ACT["/actualizar-contexto"]
 
@@ -306,9 +322,9 @@ flowchart LR
 
 ---
 
-## 3. 🧩 Separación por Dominios y Nivel de Madurez
+## 4. 🧩 Separación por Dominios y Nivel de Madurez
 
-Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39 skills propias** pertenece a **1 solo dominio** y tiene **1 nivel jerárquico**:
+Para evitar la sensación de "demasiadas skills sin orden", cada una de las **43 skills propias** pertenece a **1 solo dominio** y tiene **1 nivel jerárquico**:
 
 | Nivel | Significado | Cantidad |
 | :--- | :--- | :---: |
@@ -320,7 +336,7 @@ Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39
 
 ---
 
-## 4. 🔎 Auditoría Completa de las 39 Skills Propias
+## 5. 🔎 Auditoría Completa de las 43 Skills Propias
 
 ### Dominio 1 · Arranque, Enrutamiento Táctico y Contexto (3 skills)
 
@@ -398,14 +414,14 @@ Para evitar la sensación de "demasiadas skills sin orden", cada una de las **39
 
 ---
 
-## 5. 🧹 Veredicto de Auditoría: ¿Hay "skills chatarra"?
+## 6. 🧹 Veredicto de Auditoría: ¿Hay "skills chatarra"?
 
 **Conclusión honesta:** No hay skills "rotas" ni basura pura, pero sí existe **inflación visual de catálogo** por 3 causas concretas:
 
-1. **6 Atajos `landing-*` (15–32 líneas cada uno):** Representan el **15% del catálogo** (`6 de 39`) pero son en realidad **subcomandos de `landing-design-guardian`**. Si en el futuro decides consolidarlos dentro de `landing-design-guardian` (como `/landing-design-guardian recopilar|auditar|aplicar|verificar`), el catálogo baja de **39 a 33 skills** sin perder ni una sola capacidad.
+1. **6 Atajos `landing-*` (15–32 líneas cada uno):** Representan el **14% del catálogo** (`6 de 43`) pero son en realidad **subcomandos de `landing-design-guardian`**. Si en el futuro decides consolidarlos dentro de `landing-design-guardian` (como `/landing-design-guardian recopilar|auditar|aplicar|verificar`), el catálogo baja de **43 a 37 skills** sin perder ni una sola capacidad.
 2. **Solapamiento parcial en BD (`support-db` + `diccionario-datos` vs `db-guardian`):** Hoy `db-guardian` ya cubre el 80% de ambos con CLI y Mermaid ER. Conviene usar `db-guardian` siempre como puerta principal y dejar `support-db` / `diccionario-datos` solo para consultas rápidas de ORM o exportación a Word.
-3. **4 Micro-patrones UI (`responsividad`, `mejorar-vista-fija`, `tabla-orden-dinamico`, `resaltar-fila-abierta`):** Son útiles para mantenimiento puntual en repos existentes, pero en proyectos nuevos bajo el flujo SDD ya los absorben `screen-spec-architect` y `screen-builder-sdd`. No deben competir visualmente al mismo nivel que las 17 skills Core.
+3. **4 Micro-patrones UI (`responsividad`, `mejorar-vista-fija`, `tabla-orden-dinamico`, `resaltar-fila-abierta`):** Son útiles para mantenimiento puntual en repos existentes, pero en proyectos nuevos bajo el flujo SDD ya los absorben `screen-spec-architect` y `screen-builder-sdd`. No deben competir visualmente al mismo nivel que las 21 skills Core.
 4. **2 Skills de nicho GCP (`diagnostico-staging`, `update-main-staging`):** Valiosas solo en proyectos con Google Cloud Platform (Cloud Run / Cloud SQL).
 
 > **Resumen numérico tras ordenar:**  
-> De las **39 skills propias**, realmente solo necesitas dominar **17 skills Core** divididas en **6 dominios**. Las otras 22 son **12 especialistas puntuales**, **4 micro-patrones UI** y **6 atajos de `landing-design-guardian`**.
+> De las **43 skills propias**, realmente solo necesitas dominar **21 skills Core** divididas en **6 dominios**. Las otras 22 son **12 especialistas puntuales**, **4 micro-patrones UI** y **6 atajos de `landing-design-guardian`**.

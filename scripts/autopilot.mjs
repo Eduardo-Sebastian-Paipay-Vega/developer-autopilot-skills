@@ -164,6 +164,7 @@ function printHelp() {
   console.log('  autopilot pt                (prompt)      Traductor táctico /pt: contexto|plantillas|verificar (12 parámetros + Spec Kit/OpenSpec)');
   console.log('  autopilot backend           (be)          Arquitectura interna Backend: escanear|iniciar|auditar (capas, SQLi, timeouts, fronteras BE-001..008)');
   console.log('  autopilot seguridad         (appsec)      AppSec & OWASP Top 10: escanear|iniciar|auditar (secretos, JWT, XSS, CORS, TLS SEC-001..010)');
+  console.log('  autopilot qa                (pruebas)     Engineering QA: escanear|iniciar|auditar (Unit/Integration/E2E, .only/.skip/tautologías QA-001..006)');
   console.log('  autopilot externas          (external)    Comprueba/actualiza externas read-only (Cloudflare + Spec Kit + OpenSpec) [--check]');
   console.log('  autopilot nueva-skill       (new-skill)   Crea nueva skill validada en la fuente única');
   console.log('  autopilot verificar         (verify)      Ejecuta la suite completa de verificación');
@@ -245,6 +246,10 @@ function main() {
     const hasDir = rest.includes('--dir');
     const secArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
     runNode('.claude/skills/appsec-engineering/scripts/appsec-cli.mjs', secArgs, CALLER_CWD);
+  } else if (cmd === 'qa' || cmd === 'pruebas' || cmd === 'testing') {
+    const hasDir = rest.includes('--dir');
+    const qaArgs = hasDir ? rest : [...rest, '--dir', CALLER_CWD];
+    runNode('.claude/skills/engineering-qa/scripts/qa-cli.mjs', qaArgs, CALLER_CWD);
   } else if (cmd === 'external' || cmd === 'externas') {
     runNode('scripts/sync-external.mjs', rest);
   } else if (cmd === 'new-skill' || cmd === 'nueva-skill') {

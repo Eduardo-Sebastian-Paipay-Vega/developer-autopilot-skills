@@ -4,7 +4,7 @@
 
 <h1 align="center">🚀 Developer Autopilot Skills — Enterprise & Fullstack AI Toolkit</h1>
 
-> **Kit integral de 42 skills de ingeniería de software, diseño visual, motion engineering, gobierno de cambios y DevOps para agentes de IA (Claude Code, Cursor, Antigravity, Gemini CLI, Windsurf).**  
+> **Kit integral de 43 skills de ingeniería de software, diseño visual, motion engineering, gobierno de cambios y DevOps para agentes de IA (Claude Code, Cursor, Antigravity, Gemini CLI, Windsurf).**  
 > Diseñado para que cualquier desarrollador pueda llegar a cualquier proyecto, empresa o cliente y disponer de un copiloto con estándares de clase mundial sin fricción ni configuraciones manuales.
 
 ---
@@ -18,7 +18,7 @@
 
 ## 🗺️ Ciclo de Vida Completo del Software (Flujo Natural con `/pt`, Spec Kit y OpenSpec)
 
-> De las **42 skills propias** (+ **24 externas oficiales de Cloudflare** y **2 librerías SDD read-only**: `spec-kit` + `openspec`), el núcleo operativo son **20 skills Core** organizadas en **6 dominios**.  
+> De las **43 skills propias** (+ **24 externas oficiales de Cloudflare** y **2 librerías SDD read-only**: `spec-kit` + `openspec`), el núcleo operativo son **21 skills Core** organizadas en **6 dominios**.  
 > **`/pt`** actúa como puerta de entrada táctica para todo el ciclo de vida del software: decide si usar **`spec-kit`** (proyecto nuevo) u **`OpenSpec`** (repo existente), arma prompts de 12 parámetros sin alucinaciones y coordina tus skills Core hasta producción.  
 > Ver **gráficas separadas por capa** ([Entrada/SDD](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#11--capa-de-entrada-táctica-onboarding-y-sdd) · [Backend & BD](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#12--capa-de-backend-apis-y-base-de-datos) · [Frontend SDD](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#13--capa-de-frontend-sdd-identidad-visual-y-uiux) · [Landing & SEO](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#14--capa-de-sitio-público-landing-seo-y-rendimiento) · [Docs & Gobernanza](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#15--capa-de-documentación-viva-y-gobierno-de-cambios-docs) · [Cloud & DevOps](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md#16--capa-de-infraestructura-cloud-devops-y-git)) y auditoría completa en **[`docs/ARQUITECTURA_Y_FLUJO_SKILLS.md`](docs/ARQUITECTURA_Y_FLUJO_SKILLS.md)**.
 
@@ -42,7 +42,7 @@ flowchart TD
     CON --> BE["🗄️ Backend & BD<br/>/backend-architect + /db-guardian + /support-db"]
     CON --> PUB["🌐 Landing, SEO & CWV<br/>/landing-design-guardian → /busqueda → /landing-page-optimization-engineering"]
 
-    FE --> QA["🛡️ /appsec-engineering + /mock-free-audit (--strict) + /frontend-review"]
+    FE --> QA["🛡️ /appsec-engineering + /engineering-qa + /mock-free-audit (--strict)"]
     BE --> QA
     PUB --> QA
 
@@ -116,7 +116,7 @@ node .developer-autopilot/scripts/install.mjs --target claude-project
 ```bash
 node tests/verify-toolkit.mjs
 ```
-Valida frontmatter de las 42 skills propias, referencias internas, sintaxis JS/Python, archivos JSON, validadores MDES, CLIs integrados y `--dry-run` del instalador.
+Valida frontmatter de las 43 skills propias, referencias internas, sintaxis JS/Python, archivos JSON, validadores MDES, CLIs integrados y `--dry-run` del instalador.
 
 ---
 
@@ -154,7 +154,7 @@ Confirma que has asimilado estas reglas antes de comenzar a editar código.
 
 ---
 
-## 🧭 Catálogo Maestro de Skills (42 Propias + 24 Externas = 66 Totales)
+## 🧭 Catálogo Maestro de Skills (43 Propias + 24 Externas = 67 Totales)
 
 Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario), **🔵 Especialistas**, **🟡 Micro-patrones UI** y **🟠 Atajos**:
 
@@ -170,7 +170,7 @@ Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario)
 </details>
 
 <details>
-<summary><b>2. 🏛️ Arquitectura, Rutas, Backend, Base de Datos y Seguridad (8 skills · 6 Core + 2 Especialistas)</b></summary>
+<summary><b>2. 🏛️ Arquitectura, Rutas, Backend, Base de Datos, Seguridad y QA (9 skills · 7 Core + 2 Especialistas)</b></summary>
 
 | Comando | Nivel | Descripción |
 | :--- | :---: | :--- |
@@ -178,6 +178,7 @@ Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario)
 | **`/routes-architect`** | 🟢 Core | Fuente única de rutas FE/API/WS y errores (`autopilot rutas`): genera `routes-map.json` + `CATALOGO_RUTAS.md` con Mermaid y audita OpenAPI/RBAC. |
 | **`/backend-architect`** | 🟢 Core | **Arquitectura Interna de Backend & Fronteras** (`autopilot backend`): gobierna capas Controller/Service/Domain/Repository, transacciones, idempotencia, concurrencia, colas y audita reglas `BE-001..BE-008`. |
 | **`/appsec-engineering`** | 🟢 Core | **Ciberseguridad AppSec & DevSecOps** (`autopilot seguridad`): OWASP Top 10, JWT HttpOnly, RBAC/ABAC, multi-tenant, CORS/headers, secretos y auditoría `SEC-001..SEC-010`. |
+| **`/engineering-qa`** | 🟢 Core | **Engineering QA & Verification-Before-Completion** (`autopilot qa`): pirámide Unit/Integration/Contract/E2E, trazabilidad con `tasks.md` y auditoría `QA-001..QA-006`. |
 | **`/db-guardian`** | 🟢 Core | Guardián activo de BD (`autopilot bd`): registra cambios `DB-XXXX`, mantiene `docs/bd/DICCIONARIO_BD.md` con **diagrama ER Mermaid** y audita drift/operaciones destructivas/PII. |
 | **`/mock-free-audit`** | 🟢 Core | Auditoría anti-mock e integración real con backend (`autopilot escanear`, `MK-001`–`MK-015`, CRUD round-trip y Chaos Test). |
 | **`/support-db`** | 🔵 Especialista | Consulta rápida solo-lectura de modelos ORM (`models.py`, entidades), relaciones FK/M2M y enums. |

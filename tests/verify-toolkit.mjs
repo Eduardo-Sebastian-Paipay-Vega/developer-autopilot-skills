@@ -875,6 +875,59 @@ try {
     fs.existsSync(path.join(secDir, 'docs', 'seguridad', 'APPSEC_BASELINE.md'))
     && secCleanJson.passed === true
     && secCleanJson.criticalOrHighCount === 0);
+
+  // 7.20 Prueba real de engineering-qa/scripts/qa-cli.mjs (scan + init + audit --strict QA-001..QA-005)
+  const qaDir = path.join(tmpRoot, 'qa-test-app');
+  fs.mkdirSync(path.join(qaDir, 'tests'), { recursive: true });
+  fs.writeFileSync(path.join(qaDir, 'package.json'), JSON.stringify({
+    name: 'demo-qa',
+    scripts: { test: 'vitest run' },
+    devDependencies: { vitest: '^2.0.0', '@playwright/test': '^1.48.0' },
+  }, null, 2), 'utf8');
+  fs.writeFileSync(path.join(qaDir, 'tests', 'bad.spec.ts'), [
+    "it.only('focused test', () => {",
+    '  expect(true).toBe(true);',
+    '});',
+  ].join('\n'), 'utf8');
+  fs.writeFileSync(path.join(qaDir, 'tests', 'empty.test.ts'), [
+    "test('sin aserciones', () => { const a = 1 + 1; });",
+  ].join('\n'), 'utf8');
+
+  const qaScript = path.join(SKILLS_DIR, 'engineering-qa', 'scripts', 'qa-cli.mjs');
+  const qaScan = JSON.parse(execFileSync(process.execPath, [qaScript, 'scan', '--dir', qaDir, '--json'], { encoding: 'utf8' }));
+  execFileSync(process.execPath, [qaScript, 'init', '--dir', qaDir], { stdio: 'pipe' });
+
+  let qaBlockedDirty = false;
+  try {
+    execFileSync(process.execPath, [qaScript, 'audit', '--dir', qaDir, '--strict'], { stdio: 'pipe' });
+  } catch {
+    qaBlockedDirty = true;
+  }
+  const qaDirtyJson = JSON.parse(execFileSync(process.execPath, [qaScript, 'audit', '--dir', qaDir, '--json'], { encoding: 'utf8' }));
+  const qaRules = new Set(qaDirtyJson.findings.map((f) => f.rule));
+
+  // Limpiar tests para aprobar --strict
+  fs.rmSync(path.join(qaDir, 'tests', 'empty.test.ts'));
+  fs.writeFileSync(path.join(qaDir, 'tests', 'bad.spec.ts'), [
+    "it('calcula total con impuesto', () => {",
+    '  const total = 100 * 1.18;',
+    '  expect(total).toBeCloseTo(118);',
+    '});',
+  ].join('\n'), 'utf8');
+  const qaCleanJson = JSON.parse(execFileSync(process.execPath, [qaScript, 'audit', '--dir', qaDir, '--strict', '--json'], { encoding: 'utf8' }));
+
+  check('Integración qa-cli.mjs: detecta Vitest+Playwright y bloquea QA-002 (.only), QA-004 (sin aserciones) y QA-005 (tautología)',
+    qaScan.runners.includes('Vitest')
+    && qaScan.runners.includes('Playwright')
+    && qaBlockedDirty === true
+    && qaRules.has('QA-002')
+    && qaRules.has('QA-004')
+    && qaRules.has('QA-005'));
+  check('Integración qa-cli.mjs: init crea QA_STRATEGY.md + qa-report.template.md y audit --strict aprueba suite limpia',
+    fs.existsSync(path.join(qaDir, 'docs', 'qa', 'QA_STRATEGY.md'))
+    && fs.existsSync(path.join(qaDir, 'docs', 'qa', 'qa-report.template.md'))
+    && qaCleanJson.passed === true
+    && qaCleanJson.criticalOrHighCount === 0);
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

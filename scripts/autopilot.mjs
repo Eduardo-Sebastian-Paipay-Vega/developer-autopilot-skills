@@ -161,7 +161,7 @@ function printHelp() {
   console.log('  autopilot disenar           (sdd-ui)      Diseñador UI por pantalla: generar|verificar (00_relacional + 01_frontend UI-STD-001)');
   console.log('  autopilot construir         (build-ui)    Constructor Frontend-First: estado|verificar|marcar (cero hex, librería UI, UI_READY)');
   console.log('  autopilot playbook          (reconocer)   Playbook de repo ajeno: escanear|iniciar|verificar (PROJECT_PLAYBOOK + AGENTS + baseline)');
-  console.log('  autopilot pt                (prompt)      Traductor táctico /pt: contexto|plantillas|verificar (12 parámetros + Spec Kit/OpenSpec)');
+  console.log('  autopilot pt                (prompt)      Orquestador autónomo /pt: contexto|plantillas|verificar|gate|loop (Auto-Revisión + Spec Kit/OpenSpec)');
   console.log('  autopilot backend           (be)          Arquitectura interna Backend: escanear|iniciar|auditar (capas, SQLi, timeouts, fronteras BE-001..008)');
   console.log('  autopilot seguridad         (appsec)      AppSec & OWASP Top 10: escanear|iniciar|auditar (secretos, JWT, XSS, CORS, TLS SEC-001..010)');
   console.log('  autopilot qa                (pruebas)     Engineering QA: escanear|iniciar|auditar (Unit/Integration/E2E, .only/.skip/tautologías QA-001..006)');

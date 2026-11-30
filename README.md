@@ -25,7 +25,7 @@
 ```mermaid
 flowchart TD
     REQ(["💡 Idea, Feature, Bug o Repo Ajeno"])
-    PT["⚡ FASE 0 · /pt (autopilot pt)<br/>#ejecutar | #plan | #prompt | #skill"]
+    PT["⚡ FASE 0 · Orquestador /pt (autopilot pt)<br/>#auto/#loop | #ejecutar | #plan | #prompt | #skill"]
 
     REQ --> PT
 
@@ -42,11 +42,12 @@ flowchart TD
     CON --> BE["🗄️ Backend & BD<br/>/backend-architect + /db-guardian + /support-db"]
     CON --> PUB["🌐 Landing, SEO & CWV<br/>/landing-design-guardian → /busqueda → /landing-page-optimization-engineering"]
 
-    FE --> QA["🛡️ /appsec-engineering + /engineering-qa + /mock-free-audit (--strict)"]
-    BE --> QA
-    PUB --> QA
+    FE --> GATE["🔁 Self-Review Gate: autopilot pt gate --strict<br/>/backend-architect · /appsec-engineering · /engineering-qa · /mock-free-audit"]
+    BE --> GATE
+    PUB --> GATE
 
-    QA --> CHG["📋 /change-governance (CHG-XXXX)"]
+    GATE -->|"❌ FAIL (auto-corrección · máx 3 fallos / Circuit Breaker)"| PT
+    GATE -->|"✅ PASS"| CHG["📋 /change-governance (CHG-XXXX)"]
     CHG --> DEP["☁️ Deploy: /cl-flare (24 skills CF) | GCP staging"]
     CHG --> DOC["📚 /actualizar-contexto → guías, manuales y reporte semanal"]
 
@@ -163,7 +164,7 @@ Organizado por **6 dominios funcionales** separando **🟢 Core** (motor diario)
 
 | Comando | Nivel | Descripción |
 | :--- | :---: | :--- |
-| **`/pt`** | 🟢 Core | **Traductor Táctico y Router de Skills** (`autopilot pt`): convierte lenguaje natural en prompts de 12 parámetros (`#prompt`/`#ejecutar`), planes SDD rápidos con `external/spec-kit` (Greenfield) o `external/openspec` (Brownfield) (`#plan`), o nuevas skills anti-solapamiento (`#skill`) sin alucinar. |
+| **`/pt`** | 🟢 Core | **Orquestador Autónomo con Loop de Auto-Revisión** (`autopilot pt`): opera en bucle cerrado (`#auto`/`#loop`) con `autopilot pt gate --strict` (Backend + AppSec + QA + Anti-Mock) y Circuit Breaker, además de `#plan` (`spec-kit`/`openspec`), `#prompt` (12 parámetros) y `#skill` (anti-solapamiento). |
 | **`/iniciar-toolkit`** | 🟢 Core | Arrancador automático (`autopilot iniciar`): detecta stack técnico real, genera `toolkit.config.json` y sincroniza el ecosistema. |
 | **`/repo-playbook`** | 🟢 Core | **Engineering Repository Playbook** (`autopilot playbook`): reconoce repos ajenos/heredados en modo solo lectura (`F0–F7`) y genera `PROJECT_PLAYBOOK.md`, `AGENTS.md` y `docs/engineering/baseline.json` + ADRs. |
 

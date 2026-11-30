@@ -73,16 +73,23 @@ flowchart TD
 
 Para no depender de un solo diagrama grande, aquí tienes el flujo natural separado por cada capa técnica del software:
 
-### 1.1 ⚡ Capa de Entrada Táctica, Onboarding y SDD
+### 1.1 ⚡ Capa de Orquestación Autónoma, Loop de Auto-Revisión y SDD (`/pt`)
 
 ```mermaid
 flowchart LR
-    USER(["💬 /pt + intención"]) --> CTX["autopilot pt contexto<br/>(lee repo + 64 skills reales)"]
+    USER(["💬 /pt #auto + objetivo"]) --> CTX["autopilot pt contexto<br/>+ loop init (docs/pt/loop-state.json)"]
     CTX --> MODE{"¿Tipo de repo?"}
 
-    MODE -->|"🌱 Nuevo (Greenfield)"| IT1["/iniciar-toolkit"] --> PM["/crear-plan-maestro"] --> SK["📘 external/spec-kit<br/>spec → plan → tasks"]
-    MODE -->|"🏗️ Ajeno / Existente (Brownfield)"| RP["/repo-playbook<br/>PROJECT_PLAYBOOK + AGENTS"] --> IT2["/iniciar-toolkit"] --> OS["📙 external/openspec<br/>proposal → delta → tasks"]
-    MODE -->|"🧰 Crear nueva skill"| ANTI["Guardrail Anti-Chatarra<br/>(#skill)"] --> NEW["Nueva skill validada"]
+    MODE -->|"🌱 Nuevo (Greenfield)"| IT1["/iniciar-toolkit → /crear-plan-maestro"] --> SK["📘 external/spec-kit<br/>spec → plan → tasks"]
+    MODE -->|"🏗️ Ajeno / Existente (Brownfield)"| RP["/repo-playbook → /iniciar-toolkit"] --> OS["📙 external/openspec<br/>proposal → delta → tasks"]
+    MODE -->|"🧰 Crear nueva skill"| ANTI["Guardrail Anti-Chatarra (#skill)"] --> NEW["Nueva skill validada"]
+
+    SK --> EXEC["⚙️ Ejecuta tarea de tasks.md<br/>con Skills Core exactas"]
+    OS --> EXEC
+    EXEC --> GATE["🔁 Self-Review Gate<br/>autopilot pt gate --strict<br/>(Backend + AppSec + QA + Anti-Mock)"]
+    GATE -->|"❌ FAIL (< 3 fallos)"| FIX["🔧 Auto-corrección<br/>(loop step FAIL)"] --> EXEC
+    GATE -->|"🛑 ≥ 3 fallos / max iter"| CB["Circuit Breaker (HALTED)<br/>Escala al humano"]
+    GATE -->|"✅ PASS"| NEXT["Marca [x] en tasks.md<br/>→ loop finish / CHG-XXXX"]
 ```
 
 ### 1.2 🗄️ Capa de Backend, APIs, Base de Datos, Seguridad AppSec y QA

@@ -758,6 +758,57 @@ try {
   check('Integración pt-cli.mjs: verify --strict aprueba 12 parámetros válidos y bloquea skills inventadas',
     ptVerifyOk.passed === true && ptVerifyOk.paramsFound === 12 && ptBlockedBad === true);
 
+  // 7.17b Prueba de pt-cli.mjs gate --strict (auto-revisión unificada) + loop state machine + circuit breaker
+  const loopDir = path.join(tmpRoot, 'pt-loop-app');
+  fs.mkdirSync(path.join(loopDir, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(loopDir, 'tests'), { recursive: true });
+  fs.writeFileSync(path.join(loopDir, 'package.json'), '{"name":"loop-demo"}\n', 'utf8');
+  fs.writeFileSync(path.join(loopDir, 'src', 'app.ts'), "const JWT_SECRET = 'hardcoded-secret-99999';\nexport { JWT_SECRET };\n", 'utf8');
+  fs.writeFileSync(path.join(loopDir, 'tests', 'app.spec.ts'), "it('ok', () => { expect(1 + 1).toBe(2); });\n", 'utf8');
+
+  let gateBlockedDirty = false;
+  try {
+    execFileSync(process.execPath, [ptScript, 'gate', '--dir', loopDir, '--strict'], { stdio: 'pipe' });
+  } catch {
+    gateBlockedDirty = true;
+  }
+  const gateDirtyJson = JSON.parse(execFileSync(process.execPath, [ptScript, 'gate', '--dir', loopDir, '--json'], { encoding: 'utf8' }));
+
+  // Simular auto-corrección del loop
+  fs.writeFileSync(path.join(loopDir, 'src', 'app.ts'), 'export const secret = process.env.JWT_SECRET;\n', 'utf8');
+  const gateCleanJson = JSON.parse(execFileSync(process.execPath, [ptScript, 'gate', '--dir', loopDir, '--strict', '--json'], { encoding: 'utf8' }));
+
+  // Probar loop init -> FAIL -> PASS -> finish
+  execFileSync(process.execPath, [ptScript, 'loop', 'init', '--dir', loopDir, '--goal', 'Demo loop', '--max', '5'], { stdio: 'pipe' });
+  execFileSync(process.execPath, [ptScript, 'loop', 'step', '--dir', loopDir, '--status', 'FAIL', '--note', 'SEC-001'], { stdio: 'pipe' });
+  execFileSync(process.execPath, [ptScript, 'loop', 'step', '--dir', loopDir, '--status', 'PASS', '--note', 'Auto-fixed'], { stdio: 'pipe' });
+  const loopFinished = JSON.parse(execFileSync(process.execPath, [ptScript, 'loop', 'finish', '--dir', loopDir, '--json'], { encoding: 'utf8' }));
+
+  // Probar Circuit Breaker (3 fallos consecutivos -> HALTED)
+  execFileSync(process.execPath, [ptScript, 'loop', 'init', '--dir', loopDir, '--goal', 'CB test', '--max', '5'], { stdio: 'pipe' });
+  execFileSync(process.execPath, [ptScript, 'loop', 'step', '--dir', loopDir, '--status', 'FAIL', '--note', 'f1'], { stdio: 'pipe' });
+  execFileSync(process.execPath, [ptScript, 'loop', 'step', '--dir', loopDir, '--status', 'FAIL', '--note', 'f2'], { stdio: 'pipe' });
+  let cbTripped = false;
+  try {
+    execFileSync(process.execPath, [ptScript, 'loop', 'step', '--dir', loopDir, '--status', 'FAIL', '--note', 'f3'], { stdio: 'pipe' });
+  } catch {
+    cbTripped = true;
+  }
+  const cbState = JSON.parse(execFileSync(process.execPath, [ptScript, 'loop', 'status', '--dir', loopDir, '--json'], { encoding: 'utf8' }));
+
+  check('Integración pt-cli.mjs gate: bloquea hallazgos (SELF_FIX_AND_RETRY) y aprueba tras auto-corrección (ADVANCE_OR_COMPLETE)',
+    gateBlockedDirty === true
+    && gateDirtyJson.nextAction === 'SELF_FIX_AND_RETRY'
+    && gateDirtyJson.blockers.some((b) => b.rule === 'SEC-001')
+    && gateCleanJson.passed === true
+    && gateCleanJson.nextAction === 'ADVANCE_OR_COMPLETE');
+  check('Integración pt-cli.mjs loop: persiste ciclo FAIL->PASS->COMPLETED y activa Circuit Breaker al 3.er fallo consecutivo',
+    loopFinished.status === 'COMPLETED'
+    && loopFinished.iteration === 2
+    && cbTripped === true
+    && cbState.circuitBreakerTripped === true
+    && cbState.status === 'HALTED');
+
   // 7.18 Prueba real de backend-architect/scripts/backend-cli.mjs (scan + init + audit --strict BE-001..BE-007)
   const beDir = path.join(tmpRoot, 'backend-test-app');
   fs.mkdirSync(path.join(beDir, 'src', 'modules', 'orders', 'controllers'), { recursive: true });

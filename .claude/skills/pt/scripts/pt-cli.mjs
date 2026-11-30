@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 /**
- * pt — Prompt Tactical, Skill Router & SDD Accelerator CLI (0 dependencias)
+ * pt — Orquestador Autónomo, Traductor Táctico de Prompts y Loop de Auto-Revisión (0 dependencias)
  *
  * Subcomandos (español o inglés):
- *   context   | contexto    [--dir <ruta>] [--json]              Escanea el proyecto, catálogo real de skills y plantillas SDD
- *   templates | plantillas  [--json]                             Lista plantillas oficiales read-only de spec-kit y openspec
- *   verify    | verificar   <archivo.md> [--strict] [--json]     Audita un prompt (12 parámetros) y verifica que no invente skills
+ *   context   | contexto    [--dir <ruta>] [--json]                              Escanea proyecto, catálogo real de skills y plantillas SDD
+ *   templates | plantillas  [--json]                                             Lista plantillas oficiales read-only de spec-kit y openspec
+ *   verify    | verificar   <archivo.md> [--strict] [--json]                     Audita prompt (12 parámetros) y bloquea skills inventadas
+ *   gate      | compuerta   [--dir <ruta>] [--strict] [--json]                   Ejecuta auto-revisión unificada (Backend + AppSec + QA + Anti-Mock)
+ *   loop      | bucle       <init|status|step|finish> [--dir <ruta>] [opciones]  Gestiona estado persistente y circuit breaker del loop autónomo
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +36,17 @@ const REQUIRED_12_PARAMS = [
 ];
 
 function parseArgs(argv) {
-  const opts = { cmd: '', positional: [], dir: process.cwd(), json: false, strict: false };
+  const opts = {
+    cmd: '',
+    positional: [],
+    dir: process.cwd(),
+    json: false,
+    strict: false,
+    goal: '',
+    max: 5,
+    status: '',
+    note: '',
+  };
   const raw = argv.slice(2);
   if (raw.length > 0 && !raw[0].startsWith('-')) {
     opts.cmd = raw.shift().toLowerCase();
@@ -41,6 +54,10 @@ function parseArgs(argv) {
   for (let i = 0; i < raw.length; i++) {
     const a = raw[i];
     if (a === '--dir' && raw[i + 1]) opts.dir = path.resolve(raw[++i]);
+    else if (a === '--goal' && raw[i + 1]) opts.goal = raw[++i];
+    else if (a === '--max' && raw[i + 1]) opts.max = Math.max(1, parseInt(raw[++i], 10) || 5);
+    else if (a === '--status' && raw[i + 1]) opts.status = raw[++i].toUpperCase();
+    else if (a === '--note' && raw[i + 1]) opts.note = raw[++i];
     else if (a === '--json') opts.json = true;
     else if (a === '--strict') opts.strict = true;
     else if (a === '-h' || a === '--help') opts.cmd = 'help';
@@ -112,6 +129,7 @@ function inspectProject(targetDir) {
     designTokens: check('docs/diseno/design-tokens.json'),
     dbDictionary: check('docs/bd/DICCIONARIO_BD.md'),
     changeRegistry: check('docs/cambios/change-registry.json'),
+    loopState: check('docs/pt/loop-state.json'),
     gitRepo: check('.git'),
   };
 
@@ -201,7 +219,6 @@ function cmdVerify(opts) {
     if (!re.test(content)) missingParams.push(param);
   }
 
-  // Verificar skills citadas explícitamente con sintaxis `skill:/nombre` o `SKILLS: /a, /b` o `` `/nombre` `` cuando parece skill
   const unknownSkills = [];
   const explicitSkillRegex = /(?:^|[\s,(])`\/([a-z][a-z0-9-]{1,45})`/g;
   const routeLike = new Set(['api', 'login', 'logout', 'home', 'inicio', 'admin', 'dashboard', 'health', 'metrics', 'docs', 'assets', 'static', 'public', 'app', 'src', 'v1', 'v2']);
@@ -247,15 +264,191 @@ function cmdVerify(opts) {
   if (opts.strict && !passed) process.exit(1);
 }
 
+function runSubAuditor(id, scriptRelPath, args) {
+  const absScript = path.join(TOOLKIT_ROOT, scriptRelPath);
+  if (!fs.existsSync(absScript)) {
+    return { id, available: false, passed: true, criticalOrHighCount: 0, findings: [] };
+  }
+  try {
+    const out = execFileSync(process.execPath, [absScript, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const parsed = JSON.parse(out);
+    const findings = parsed.findings || parsed.issues || [];
+    const criticalOrHighCount = typeof parsed.criticalOrHighCount === 'number'
+      ? parsed.criticalOrHighCount
+      : findings.filter((f) => f.severity === 'CRITICAL' || f.severity === 'HIGH').length;
+    const passed = typeof parsed.passed === 'boolean' ? parsed.passed : criticalOrHighCount === 0;
+    return { id, available: true, passed, criticalOrHighCount, findings };
+  } catch (err) {
+    const raw = (err.stdout || '').toString().trim();
+    try {
+      const parsed = JSON.parse(raw);
+      const findings = parsed.findings || parsed.issues || [];
+      const criticalOrHighCount = typeof parsed.criticalOrHighCount === 'number'
+        ? parsed.criticalOrHighCount
+        : findings.filter((f) => f.severity === 'CRITICAL' || f.severity === 'HIGH').length;
+      return { id, available: true, passed: false, criticalOrHighCount, findings };
+    } catch {
+      return {
+        id,
+        available: true,
+        passed: false,
+        criticalOrHighCount: 1,
+        findings: [{ rule: `${id.toUpperCase()}-ERR`, severity: 'HIGH', file: '.', line: 1, message: err.message }],
+      };
+    }
+  }
+}
+
+function cmdGate(opts) {
+  const checks = [
+    runSubAuditor('backend-architect', '.claude/skills/backend-architect/scripts/backend-cli.mjs', ['audit', '--dir', opts.dir, '--json']),
+    runSubAuditor('appsec-engineering', '.claude/skills/appsec-engineering/scripts/appsec-cli.mjs', ['audit', '--dir', opts.dir, '--json']),
+    runSubAuditor('engineering-qa', '.claude/skills/engineering-qa/scripts/qa-cli.mjs', ['audit', '--dir', opts.dir, '--json']),
+    runSubAuditor('mock-free-audit', '.claude/skills/mock-free-audit/scripts/scan-mocks.mjs', [opts.dir, '--json']),
+  ];
+
+  const totalCriticalOrHigh = checks.reduce((acc, c) => acc + c.criticalOrHighCount, 0);
+  const passed = checks.every((c) => c.passed);
+  const blockers = checks.flatMap((c) =>
+    (c.findings || [])
+      .filter((f) => f.severity === 'CRITICAL' || f.severity === 'HIGH')
+      .map((f) => ({ auditor: c.id, rule: f.rule || f.code || 'RULE', severity: f.severity, file: f.file || '.', line: f.line || 1, message: f.message })),
+  );
+
+  const report = {
+    dir: opts.dir,
+    passed,
+    nextAction: passed ? 'ADVANCE_OR_COMPLETE' : 'SELF_FIX_AND_RETRY',
+    totalCriticalOrHigh,
+    checks: checks.map((c) => ({
+      id: c.id,
+      passed: c.passed,
+      criticalOrHighCount: c.criticalOrHighCount,
+      totalFindings: (c.findings || []).length,
+    })),
+    blockers,
+  };
+
+  if (opts.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`🔁 /pt Self-Review Gate — ${opts.dir}`);
+    for (const c of report.checks) {
+      console.log(`  ${c.passed ? '✅' : '❌'} ${c.id}: CRITICAL/HIGH=${c.criticalOrHighCount} (total=${c.totalFindings})`);
+    }
+    if (blockers.length) {
+      console.log('  Bloqueadores a auto-corregir:');
+      for (const b of blockers.slice(0, 15)) {
+        console.log(`    - [${b.auditor} · ${b.severity}] ${b.rule} ${b.file}:${b.line} — ${b.message}`);
+      }
+    }
+    console.log(`  Veredicto: ${passed ? 'PASS (listo para avanzar/cerrar)' : 'FAIL (ejecutar auto-corrección y re-auditar)'}`);
+  }
+
+  if (opts.strict && !passed) process.exit(1);
+}
+
+function cmdLoop(opts) {
+  const action = (opts.positional[0] || 'status').toLowerCase();
+  const stateDir = path.join(opts.dir, 'docs', 'pt');
+  const statePath = path.join(stateDir, 'loop-state.json');
+
+  const readState = () => (fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : null);
+  const writeState = (st) => {
+    fs.mkdirSync(stateDir, { recursive: true });
+    fs.writeFileSync(statePath, JSON.stringify(st, null, 2) + '\n', 'utf8');
+  };
+
+  if (action === 'init' || action === 'iniciar') {
+    const state = {
+      version: '1.0',
+      goal: opts.goal || 'Tarea autónoma /pt #auto',
+      status: 'RUNNING',
+      iteration: 0,
+      maxIterations: opts.max,
+      consecutiveFailures: 0,
+      circuitBreakerThreshold: 3,
+      circuitBreakerTripped: false,
+      startedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      history: [],
+    };
+    writeState(state);
+    if (opts.json) console.log(JSON.stringify(state, null, 2));
+    else console.log(`🔁 Loop autónomo inicializado en ${statePath} (máx. ${state.maxIterations} iteraciones).`);
+    return;
+  }
+
+  const state = readState();
+  if (!state) {
+    console.error(`❌ No existe estado de loop en ${statePath}. Ejecuta: autopilot pt loop init --goal "..."`);
+    process.exit(2);
+  }
+
+  if (action === 'status' || action === 'estado') {
+    if (opts.json) console.log(JSON.stringify(state, null, 2));
+    else console.log(`🔁 Loop [${state.status}] — iteración ${state.iteration}/${state.maxIterations} · fallos consecutivos: ${state.consecutiveFailures}/${state.circuitBreakerThreshold}`);
+    return;
+  }
+
+  if (action === 'step' || action === 'paso') {
+    if (state.circuitBreakerTripped || state.status === 'HALTED') {
+      if (opts.json) console.log(JSON.stringify(state, null, 2));
+      else console.error('🛑 Circuit Breaker activado: el loop está detenido y requiere intervención humana.');
+      process.exit(1);
+    }
+    const stepStatus = opts.status || 'PASS';
+    state.iteration += 1;
+    state.updatedAt = new Date().toISOString();
+    if (stepStatus === 'FAIL') state.consecutiveFailures += 1;
+    else state.consecutiveFailures = 0;
+
+    state.history.push({
+      iteration: state.iteration,
+      status: stepStatus,
+      note: opts.note || '',
+      timestamp: state.updatedAt,
+    });
+
+    if (state.consecutiveFailures >= state.circuitBreakerThreshold || state.iteration >= state.maxIterations && stepStatus === 'FAIL') {
+      state.circuitBreakerTripped = true;
+      state.status = 'HALTED';
+    }
+    writeState(state);
+
+    if (opts.json) console.log(JSON.stringify(state, null, 2));
+    else console.log(`🔁 Iteración ${state.iteration}/${state.maxIterations} registrada [${stepStatus}] -> estado: ${state.status}`);
+    if (state.circuitBreakerTripped) process.exit(1);
+    return;
+  }
+
+  if (action === 'finish' || action === 'cerrar') {
+    state.status = 'COMPLETED';
+    state.updatedAt = new Date().toISOString();
+    state.completedAt = state.updatedAt;
+    writeState(state);
+    if (opts.json) console.log(JSON.stringify(state, null, 2));
+    else console.log(`✅ Loop autónomo completado en ${state.iteration} iteraciones.`);
+    return;
+  }
+
+  console.error(`❌ Acción desconocida para loop: ${action}. Usa init|status|step|finish.`);
+  process.exit(2);
+}
+
 function printHelp() {
-  console.log('Uso: node pt-cli.mjs <context|templates|verify | contexto|plantillas|verificar> [opciones]');
-  console.log('  contexto   [--dir <ruta>] [--json]           Inspecciona proyecto, skills reales y plantillas SDD');
-  console.log('  plantillas [--json]                          Lista plantillas oficiales de spec-kit y openspec');
-  console.log('  verificar  <archivo.md> [--strict] [--json]  Audita 12 parámetros y valida que no existan skills inventadas');
+  console.log('Uso: node pt-cli.mjs <contexto|plantillas|verificar|gate|loop> [opciones]');
+  console.log('  contexto   [--dir <ruta>] [--json]                                  Inspecciona proyecto, skills reales y plantillas SDD');
+  console.log('  plantillas [--json]                                                 Lista plantillas oficiales de spec-kit y openspec');
+  console.log('  verificar  <archivo.md> [--strict] [--json]                         Audita 12 parámetros y bloquea skills inventadas');
+  console.log('  gate       [--dir <ruta>] [--strict] [--json]                       Ejecuta auto-revisión unificada (Backend + AppSec + QA + Anti-Mock)');
+  console.log('  loop       <init|status|step|finish> [--dir <ruta>] [--max 5]       Controla el bucle autónomo y su Circuit Breaker');
 }
 
 const opts = parseArgs(process.argv);
 if (opts.cmd === 'context' || opts.cmd === 'contexto') cmdContext(opts);
 else if (opts.cmd === 'templates' || opts.cmd === 'plantillas') cmdTemplates(opts);
 else if (opts.cmd === 'verify' || opts.cmd === 'verificar') cmdVerify(opts);
+else if (opts.cmd === 'gate' || opts.cmd === 'compuerta') cmdGate(opts);
+else if (opts.cmd === 'loop' || opts.cmd === 'bucle') cmdLoop(opts);
 else printHelp();
